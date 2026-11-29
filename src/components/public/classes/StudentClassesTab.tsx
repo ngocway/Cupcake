@@ -136,69 +136,6 @@ const PUBLIC_CLASSES: PublicClassItem[] = [
     studentsCount: '12+ students',
     btnGradient: 'from-[#6366f1] to-[#8b5cf6] hover:from-[#4f46e5] hover:to-[#7c3aed] shadow-indigo-500/20',
   },
-  {
-    id: 'english-adventure-club',
-    title: 'English Adventure Club',
-    description: 'Learn English through storytelling, interactive games, and joyful daily challenges.',
-    subjectBadge: 'English',
-    subjectBadgeClass: 'bg-[#dcfce7]/95 text-[#14532d] border-[#86efac]/70',
-    audienceBadge: 'Grades 2-3',
-    audienceBadgeClass: 'bg-[#ecfdf5]/95 text-[#047857] border-[#a7f3d0]/70',
-    typeBadge: '🔥 Free',
-    typeBadgeClass: 'bg-[#fef9c3]/95 text-[#78350f] border-[#fde047]/70',
-    thumbnail: 'https://media.dolcake.com/assests/Classes/thumbnails/class-thumb-english-adventure-club.png',
-    joinCode: 'EAC23',
-    teacher: {
-      name: 'Ms. Jessica Nguyen',
-      avatar: 'https://media.dolcake.com/assests/Classes/avatars/teacher-avatar-ms-jessica.png',
-      role: 'Teacher',
-    },
-    lessonsCount: 20,
-    studentsCount: '120+ students',
-    btnGradient: 'from-[#2dd4bf] to-[#06b6d4] hover:from-[#14b8a6] hover:to-[#0891b2] shadow-teal-500/20',
-  },
-  {
-    id: 'phonics-happy-reading',
-    title: 'Phonics & Happy Reading',
-    description: 'Master phonics, correct pronunciation, and build confident reading habits.',
-    subjectBadge: 'Phonics',
-    subjectBadgeClass: 'bg-[#ffedd5]/95 text-[#7c2d12] border-[#fdba74]/70',
-    audienceBadge: 'Grades 1-2',
-    audienceBadgeClass: 'bg-[#fef3c7]/95 text-[#92400e] border-[#fde68a]/70',
-    typeBadge: '🔥 Hot',
-    typeBadgeClass: 'bg-[#fee2e2]/95 text-[#991b1b] border-[#fca5a5]/70',
-    thumbnail: 'https://media.dolcake.com/assests/Classes/thumbnails/class-thumb-phonics-happy-reading.png',
-    joinCode: 'PHON12',
-    teacher: {
-      name: 'Ms. Anna Pham',
-      avatar: 'https://media.dolcake.com/assests/Classes/avatars/teacher-avatar-ms-anna.png',
-      role: 'Teacher',
-    },
-    lessonsCount: 12,
-    studentsCount: '85+ students',
-    btnGradient: 'from-[#fb923c] to-[#f43f5e] hover:from-[#f97316] hover:to-[#e11d48] shadow-rose-500/20',
-  },
-  {
-    id: 'little-speaking-stars',
-    title: 'Little Speaking Stars',
-    description: 'Boost conversation skills through role-playing, dialogues, and kid-friendly topics.',
-    subjectBadge: 'Speaking',
-    subjectBadgeClass: 'bg-[#ede9fe]/95 text-[#4c1d95] border-[#c4b5fd]/70',
-    audienceBadge: 'Grades 3-5',
-    audienceBadgeClass: 'bg-[#f3e8ff]/95 text-[#6b21a8] border-[#e9d5ff]/70',
-    typeBadge: '✨ Free',
-    typeBadgeClass: 'bg-[#fef9c3]/95 text-[#78350f] border-[#fde047]/70',
-    thumbnail: 'https://media.dolcake.com/assests/Classes/thumbnails/class-thumb-little-speaking-stars.png',
-    joinCode: 'STAR35',
-    teacher: {
-      name: 'Mr. David Tran',
-      avatar: 'https://media.dolcake.com/assests/Classes/avatars/teacher-avatar-mr-david.png',
-      role: 'Teacher',
-    },
-    lessonsCount: 18,
-    studentsCount: '200+ students',
-    btnGradient: 'from-[#a855f7] to-[#6366f1] hover:from-[#9333ea] hover:to-[#4f46e5] shadow-indigo-500/20',
-  },
 ];
 
 function localizePublicClass(cls: PublicClassItem, isVi: boolean): PublicClassItem {
@@ -857,7 +794,7 @@ export function StudentClassesTab({ isLoggedIn, locale = 'vi', classesPromise }:
   if (!isLoggedIn) {
     return (
       <div className="w-full animate-in fade-in duration-300">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 sm:gap-7">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
           {PUBLIC_CLASSES.map((rawCls, index) => {
             const cls = localizePublicClass(rawCls, isVi);
             return (
@@ -1147,7 +1084,7 @@ export function StudentClassesTab({ isLoggedIn, locale = 'vi', classesPromise }:
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
               {pendingRequests.map((item) => (
                 <div
                   key={item.id}
@@ -1306,7 +1243,7 @@ export function StudentClassesTab({ isLoggedIn, locale = 'vi', classesPromise }:
         </div>
 
         {/* Grid of recommended classes (filtered) + Join with code card */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 sm:gap-7">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
           {recommendedClasses.map((rawCls, index) => {
             const cls = localizePublicClass(rawCls, isVi);
             return (

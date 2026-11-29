@@ -9,6 +9,7 @@ import {
 } from '@/lib/public-classes-data';
 import { ClassDetailClient } from './ClassDetailClient';
 import { GlobalSuccessPrimaryLandingClient } from './GlobalSuccessPrimaryLandingClient';
+import { Phonics45LandingClient } from './Phonics45LandingClient';
 import { auth } from '@/auth';
 import { cookies } from 'next/headers';
 import {
@@ -738,6 +739,8 @@ export default async function ClassDetailPage({
             />
           );
         })()
+      ) : resolvedId === 'phonics-45-days' ? (
+        <Phonics45LandingClient classData={classData} />
       ) : (
         <ClassDetailClient classData={classData} />
       )}
