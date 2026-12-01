@@ -1,5 +1,13 @@
 import type { CourseUnit } from './public-classes-data';
+import { PHONICS_EXTRA_STORY_QUIZZES } from './phonics-45-days-story-quizzes';
 export { PHONICS_45_DAYS_MAP, getPhonicsDayDataByNumber } from './phonics-45-days-curriculum';
+
+export interface PhonicsStoryQuizQuestion {
+  question: string;
+  options: string[];
+  correctAnswer: string;
+  explanation: string;
+}
 
 export interface PhonicsWordItem {
   word: string;
@@ -24,12 +32,8 @@ export interface PhonicsDayData {
   decodableStory: {
     title: string;
     lines: string[];
-    comprehensionQuestion: {
-      question: string;
-      options: string[];
-      correctAnswer: string;
-      explanation: string;
-    };
+    comprehensionQuestion: PhonicsStoryQuizQuestion;
+    comprehensionQuestions?: PhonicsStoryQuizQuestion[];
   };
 }
 
@@ -119,6 +123,16 @@ export const PHONICS_DAY_1_DATA: PhonicsDayData = {
       correctAnswer: 'On the mat',
       explanation: 'The story says: "The fat cat sat on the mat."',
     },
+    comprehensionQuestions: [
+      {
+        question: 'Where did the fat cat sit?',
+        options: ['On the mat', 'In the hat', 'On the bat', 'In the van'],
+        correctAnswer: 'On the mat',
+        explanation:
+          '[EN] The story says: "The fat cat sat on the mat." | [VI] Trong truyện có câu: "Chú mèo mập ngồi trên tấm thảm."',
+      },
+      ...(PHONICS_EXTRA_STORY_QUIZZES[1] || []),
+    ],
   },
 };
 

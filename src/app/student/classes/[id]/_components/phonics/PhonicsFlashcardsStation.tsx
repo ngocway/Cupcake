@@ -257,11 +257,11 @@ export function PhonicsFlashcardsStation({
       />
 
       {/* ========================================================================= */}
-      {/* 1. CLEAN FLOATING TOP BAR (Matches Station 1 Minimalist Header)           */}
+      {/* 1. FLOATING CORNER CONTROLS (No center counter pill, lifts main stage up) */}
       {/* ========================================================================= */}
-      <header className="relative z-30 w-full px-3 py-2.5 sm:px-6 sm:py-3.5 flex items-center justify-between bg-transparent flex-shrink-0">
+      <header className="pointer-events-none absolute top-0 inset-x-0 z-30 w-full px-3 py-2.5 sm:px-6 sm:py-3.5 flex items-center justify-between bg-transparent">
         {/* Left: Back to Map */}
-        <div>
+        <div className="pointer-events-auto">
           {onClose && (
             <button
               type="button"
@@ -275,18 +275,8 @@ export function PhonicsFlashcardsStation({
           )}
         </div>
 
-        {/* Center: Compact Glass Card Counter */}
-        {mode === 'study' && (
-          <div className="px-4 py-1.5 rounded-full bg-white/85 backdrop-blur-md border-2 border-white shadow-[0_4px_14px_rgba(16,185,129,0.12)] flex items-center gap-2 font-fredoka">
-            <span className="text-base leading-none">🃏</span>
-            <span className="text-xs sm:text-sm font-black text-emerald-800 tracking-wide">
-               Card {currentIndex + 1} / {words.length}
-            </span>
-          </div>
-        )}
-
         {/* Right: Fullscreen Toggle */}
-        <div>
+        <div className="pointer-events-auto">
           <button
             type="button"
             onClick={toggleFullscreen}
@@ -309,7 +299,7 @@ export function PhonicsFlashcardsStation({
       {/* 2. MAIN SINGLE-SIDED 3D STACKED FLASHCARD STAGE (Cách 2C)                 */}
       {/* ========================================================================= */}
       {mode === 'study' && (
-        <main className="relative z-10 flex-1 w-full flex flex-col items-center justify-center px-3 sm:px-4 py-1 min-h-0 overflow-y-auto overflow-x-hidden">
+        <main className="relative z-10 flex-1 w-full flex flex-col items-center justify-center px-3 sm:px-4 pt-12 sm:pt-3 pb-3 sm:pb-6 min-h-0 overflow-y-auto overflow-x-hidden">
           <div className="relative w-full max-w-xl">
             {/* Uiverse Stacked Toy Deck Background Layers */}
             <div className="pointer-events-none absolute inset-0 translate-y-3.5 -rotate-[2.2deg] scale-[0.96] rounded-[36px] bg-gradient-to-b from-amber-50 to-amber-100/90 border-2 border-amber-200/90 shadow-[0_6px_0_#fcd34d]" />
@@ -324,7 +314,7 @@ export function PhonicsFlashcardsStation({
                 animate={{ opacity: 1, x: 0, scale: 1 }}
                 exit={{ opacity: 0, x: slideDirection * -48, scale: 0.96 }}
                 transition={{ type: 'spring', stiffness: 320, damping: 26 }}
-                className="relative w-full rounded-[34px] sm:rounded-[38px] bg-gradient-to-b from-[#ffffff] via-[#ffffff] to-[#f7fefb] border-3 border-white shadow-[0_10px_0_#6ee7b7,0_22px_50px_rgba(16,185,129,0.18)] px-5 py-5 sm:px-8 sm:py-6 flex flex-col items-center justify-between gap-3 sm:gap-4 overflow-hidden"
+                className="relative w-full rounded-[34px] sm:rounded-[38px] bg-gradient-to-b from-[#ffffff] via-[#ffffff] to-[#f7fefb] border-3 border-white shadow-[0_10px_0_#6ee7b7,0_22px_50px_rgba(16,185,129,0.18)] px-5 py-5 sm:px-8 sm:py-7 flex flex-col items-center justify-between gap-3.5 sm:gap-5 overflow-hidden"
               >
                 <ShineBorder
                   borderWidth={3}
@@ -335,17 +325,22 @@ export function PhonicsFlashcardsStation({
                 {/* Top Specular Gloss Arc */}
                 <div className="pointer-events-none absolute inset-x-6 top-1.5 h-8 rounded-t-3xl bg-gradient-to-b from-emerald-50/70 to-transparent" />
 
-                {/* 1. ILLUSTRATION SHOWCASE POD */}
+                {/* 1. TALL FULL-BLEED ILLUSTRATION SHOWCASE POD */}
                 <div
                   onClick={handlePlayWord}
-                  className={`relative z-10 w-36 h-36 sm:w-44 sm:h-44 rounded-[30px] bg-gradient-to-b from-[#ecfdf5] via-[#f0fdfa] to-[#fefce8] border-2 border-emerald-100/90 shadow-[inset_0_3px_8px_rgba(255,255,255,0.95),0_6px_18px_rgba(16,185,129,0.1)] flex items-center justify-center cursor-pointer transition-transform duration-300 ${
+                  className={`relative z-10 w-[min(74vw,clamp(215px,39dvh,340px))] aspect-square rounded-[32px] overflow-hidden bg-gradient-to-b from-[#ecfdf5] via-[#ffffff] to-[#fefce8] border-2 border-emerald-100/90 shadow-[0_10px_28px_rgba(16,185,129,0.14),inset_0_2px_6px_rgba(255,255,255,0.95)] flex items-center justify-center cursor-pointer transition-transform duration-300 ${
                     isBouncingArt
-                      ? 'scale-110 -translate-y-1.5'
-                      : 'hover:scale-105'
+                      ? 'scale-[1.06] -translate-y-1.5'
+                      : 'hover:scale-[1.03]'
                   }`}
                   title={`Tap to listen: "${currentWord.word}"`}
                 >
-                  <PhonicsWordIllustration word={currentWord.word} size={150} />
+                  <PhonicsWordIllustration
+                    word={currentWord.word}
+                    size={320}
+                    frameless
+                    className="w-full h-full"
+                  />
                 </div>
 
                 {/* 2. GIANT COLOR-CODED WORD + IPA + 3D WORD SPEAKER */}
@@ -434,7 +429,7 @@ export function PhonicsFlashcardsStation({
       {/* MODE 2: CELEBRATION SCREEN (+10 XP - Matches Station 1 Celebration)       */}
       {/* ========================================================================= */}
       {mode === 'completed' && (
-        <main className="relative z-20 flex-1 w-full flex flex-col items-center justify-center px-4 py-4 overflow-y-auto">
+        <main className="relative z-20 flex-1 w-full flex flex-col items-center justify-center px-4 pt-14 pb-6 sm:pt-4 overflow-y-auto">
           <div className="relative w-full max-w-lg bg-white/95 backdrop-blur-md rounded-[34px] border-3 border-emerald-300 p-7 sm:p-8 shadow-[0_10px_0_#6ee7b7,0_24px_50px_rgba(16,185,129,0.2)] flex flex-col items-center text-center animate-in zoom-in-95 font-fredoka overflow-hidden">
             <ShineBorder
               borderWidth={3}

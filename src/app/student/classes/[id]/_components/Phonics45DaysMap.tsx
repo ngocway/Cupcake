@@ -1,9 +1,11 @@
 'use client';
 
-import React, { useState, useMemo, useCallback, useEffect } from 'react';
+import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
+  ChevronLeft,
+  ChevronRight,
   X,
   Sparkles,
   Trophy,
@@ -16,7 +18,7 @@ import {
   Maximize,
   Minimize,
 } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
+import { motion } from 'motion/react';
 import {
   PHONICS_45_DAY_OVERVIEW,
   getPhonicsDayDataByNumber,
@@ -399,79 +401,6 @@ const DAY_PHONICS_MASCOTS: Record<
   45: { emoji: '👑', anchorWord: 'Champion', isBoss: true },
 };
 
-/**
- * Returns S-Curve Winding Sky Coordinates (in % of 1000x520 stage) for 8, 9, or 10 islands:
- * Row 1 flows Left -> Right across upper sky, curves smoothly down on the right,
- * and Row 2 flows Right -> Left across lower sky!
- */
-function getWindingCoordinates(count: number): Array<{ x: number; y: number }> {
-  if (count === 8) {
-    return [
-      { x: 14, y: 29 },
-      { x: 38, y: 21 },
-      { x: 62, y: 30 },
-      { x: 86, y: 24 },
-      { x: 86, y: 74 },
-      { x: 62, y: 81 },
-      { x: 38, y: 72 },
-      { x: 14, y: 77 },
-    ];
-  }
-  if (count === 9) {
-    return [
-      { x: 11, y: 29 },
-      { x: 30, y: 21 },
-      { x: 50, y: 30 },
-      { x: 70, y: 21 },
-      { x: 89, y: 27 },
-      { x: 84, y: 75 },
-      { x: 61, y: 82 },
-      { x: 37, y: 73 },
-      { x: 13, y: 77 },
-    ];
-  }
-  // Default 10 islands (Stages 1 & 5)
-  return [
-    { x: 11, y: 29 },
-    { x: 30, y: 21 },
-    { x: 50, y: 30 },
-    { x: 70, y: 21 },
-    { x: 89, y: 27 },
-    { x: 89, y: 74 },
-    { x: 70, y: 82 },
-    { x: 50, y: 73 },
-    { x: 30, y: 82 },
-    { x: 11, y: 75 },
-  ];
-}
-
-/**
- * Builds a smooth Cubic Bezier SVG path through the winding S-curve island coordinates
- * inside a 1000x520 SVG viewBox.
- */
-function buildWindingSvgPath(coords: Array<{ x: number; y: number }>): string {
-  if (coords.length === 0) return '';
-  const pts = coords.map((c) => ({ x: c.x * 10, y: c.y * 5.2 }));
-  let d = `M ${pts[0].x} ${pts[0].y}`;
-
-  const topRowEndIdx = coords.length === 8 ? 3 : 4;
-
-  for (let i = 0; i < pts.length - 1; i++) {
-    const p1 = pts[i];
-    const p2 = pts[i + 1];
-
-    if (i === topRowEndIdx) {
-      // Right-hand U-turn curve sweeping outward smoothly!
-      const bulgeX = Math.min(985, Math.max(p1.x, p2.x) + 75);
-      d += ` C ${bulgeX} ${p1.y + 35}, ${bulgeX} ${p2.y - 35}, ${p2.x} ${p2.y}`;
-    } else {
-      const midX = (p1.x + p2.x) / 2;
-      d += ` C ${midX} ${p1.y}, ${midX} ${p2.y}, ${p2.x} ${p2.y}`;
-    }
-  }
-  return d;
-}
-
 export interface PhonicsCompletedStationRecord {
   completedAt: string;
   score?: number | null;
@@ -487,6 +416,7 @@ export function Phonics45DaysMap({
   const router = useRouter();
 
   const [selectedStage, setSelectedStage] = useState(1);
+  const trailScrollRef = useRef<HTMLDivElement | null>(null);
   const [openDay, setOpenDay] = useState<(typeof PHONICS_45_DAY_OVERVIEW)[0] | null>(null);
   const [activeStation, setActiveStation] = useState<PhonicsStationKey | null>(null);
   const [completedStations, setCompletedStations] = useState<
@@ -526,16 +456,6 @@ export function Phonics45DaysMap({
     return PHONICS_45_DAY_OVERVIEW.filter((d) => d.stage === selectedStage);
   }, [selectedStage]);
 
-  const windingCoords = useMemo(
-    () => getWindingCoordinates(stageDays.length),
-    [stageDays.length]
-  );
-
-  const windingPathD = useMemo(
-    () => buildWindingSvgPath(windingCoords),
-    [windingCoords]
-  );
-
   // Total completed stations count across entire course
   const totalCompletedCount = useMemo(() => {
     return Object.keys(completedStations).length;
@@ -555,6 +475,64 @@ export function Phonics45DaysMap({
     const firstPending = stageDays.find((d) => getDayCompletedCount(d.day) < 4);
     return firstPending?.day ?? stageDays[stageDays.length - 1]?.day ?? 1;
   }, [stageDays, getDayCompletedCount]);
+
+  // Panoramic Horizontal Sky Trail geometry (Idea 2)
+  const TRAIL_HEIGHT = 500;
+  const TRAIL_START_X = 210;
+  const TRAIL_STEP_X = 335;
+
+  const horizontalTrail = useMemo(() => {
+    const waveY = [182, 330, 198, 336, 182, 326, 198, 332, 182, 322];
+    const points = stageDays.map((dayItem, idx) => ({
+      day: dayItem.day,
+      x: TRAIL_START_X + idx * TRAIL_STEP_X,
+      y: waveY[idx % waveY.length],
+    }));
+
+    const width = Math.max(
+      1280,
+      TRAIL_START_X * 2 + Math.max(0, stageDays.length - 1) * TRAIL_STEP_X
+    );
+
+    if (points.length === 0) {
+      return { points, pathD: '', width };
+    }
+
+    const segments = [`M ${points[0].x} ${points[0].y}`];
+    for (let i = 0; i < points.length - 1; i++) {
+      const p1 = points[i];
+      const p2 = points[i + 1];
+      const midX = (p1.x + p2.x) / 2;
+      segments.push(`C ${midX} ${p1.y}, ${midX} ${p2.y}, ${p2.x} ${p2.y}`);
+    }
+
+    return {
+      points,
+      pathD: segments.join(' '),
+      width,
+    };
+  }, [stageDays]);
+
+  // Smoothly scroll trail to center the recommended day when stage changes
+  useEffect(() => {
+    const container = trailScrollRef.current;
+    if (!container || horizontalTrail.points.length === 0) return;
+    const targetIdx = stageDays.findIndex(
+      (d) => d.day === activeStageHighlightDay
+    );
+    const point =
+      horizontalTrail.points[targetIdx >= 0 ? targetIdx : 0] ||
+      horizontalTrail.points[0];
+    const nextLeft = Math.max(0, point.x - container.clientWidth / 2);
+    container.scrollTo({ left: nextLeft, behavior: 'smooth' });
+  }, [selectedStage, activeStageHighlightDay, stageDays, horizontalTrail]);
+
+  const scrollTrailBy = useCallback((delta: number) => {
+    trailScrollRef.current?.scrollBy({
+      left: delta,
+      behavior: 'smooth',
+    });
+  }, []);
 
   // Mark station completed & persist to server
   const markStationCompleted = useCallback(
@@ -596,10 +574,7 @@ export function Phonics45DaysMap({
     }
   };
 
-  /**
-   * Renders a single 3D Phonics Island Tile (Cách A: Giant Rime + Cute Representative Mascot, zero "My Body" text!)
-   */
-  const renderPhonicsIslandNode = (
+  const getDayCardMeta = (
     dayItem: (typeof PHONICS_45_DAY_OVERVIEW)[0],
     idx: number
   ) => {
@@ -608,139 +583,151 @@ export function Phonics45DaysMap({
       anchorWord: dayItem.wordSample[0] || '',
     };
     const completedCount = getDayCompletedCount(dayItem.day);
-    const isSpotlight = dayItem.day === activeStageHighlightDay;
+    const isRecommended = dayItem.day === activeStageHighlightDay;
     const isBoss = Boolean(mascot.isBoss);
     const displayRime =
       dayItem.day === 45
         ? '45★'
         : dayItem.day === 44
-        ? 'CVC'
-        : dayItem.rime.includes('Review')
-        ? `Ôn ${currentStageTheme.vowel}`
-        : dayItem.rime;
+          ? 'CVC'
+          : dayItem.rime.includes('Review')
+            ? `Ôn ${currentStageTheme.vowel}`
+            : dayItem.rime;
     const sampleWords = dayItem.wordSample.filter((w) => w.length <= 6).slice(0, 3);
     const cardPalette =
       CARD_COLOR_PALETTE[
-        (idx + (selectedStage - 1) * 2) % CARD_COLOR_PALETTE.length
+      (idx + (selectedStage - 1) * 2) % CARD_COLOR_PALETTE.length
       ];
+    return {
+      mascot,
+      completedCount,
+      isRecommended,
+      isBoss,
+      displayRime,
+      sampleWords,
+      cardPalette,
+    };
+  };
 
-    const cardNode = (
-      <motion.button
-        type="button"
-        onClick={() => {
-          setOpenDay(dayItem);
-          playPopSound();
-        }}
-        animate={
-          isSpotlight
-            ? { y: [0, -7, 0] }
-            : { y: [0, idx % 2 === 0 ? -4 : 4, 0] }
-        }
-        transition={{
-          duration: isSpotlight ? 2.8 : 4.2 + (idx % 3) * 0.4,
-          delay: idx * 0.15,
-          repeat: Infinity,
-          ease: 'easeInOut',
-        }}
-        className="group/isl relative flex flex-col items-center cursor-pointer border-none bg-transparent p-0 outline-none select-none font-fredoka whitespace-nowrap"
+  /**
+   * 1.5x Enlarged Kid-Friendly 3D Island Card on the Panoramic Horizontal Sky Trail
+   */
+  const renderHorizontalIslandNode = (
+    dayItem: (typeof PHONICS_45_DAY_OVERVIEW)[0],
+    idx: number,
+    isMobile = false
+  ) => {
+    const {
+      mascot,
+      completedCount,
+      isRecommended,
+      isBoss,
+      displayRime,
+      sampleWords,
+      cardPalette,
+    } = getDayCardMeta(dayItem, idx);
+
+    return (
+      <motion.div
+        key={dayItem.day}
+        initial={{ opacity: 0, scale: 0.9, y: 14 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ delay: Math.min(idx * 0.04, 0.32), duration: 0.28 }}
+        className={`relative flex flex-col items-center font-fredoka ${isRecommended ? 'z-30' : 'z-20'
+          }`}
       >
-        {/* Subtle Magic UI Ripple Halo behind Active Stage Spotlight Day */}
-        {isSpotlight && (
-          <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-56 h-56 z-0">
+        {/* Subtle Magic UI Ripple Halo behind Recommended Day */}
+        {isRecommended && (
+          <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[310px] h-[310px] z-0">
             <Ripple
-              mainCircleSize={125}
-              circleGap={30}
+              mainCircleSize={170}
+              circleGap={36}
               numCircles={3}
-              mainCircleOpacity={0.38}
+              mainCircleOpacity={0.32}
               className="mask-none overflow-visible"
-              circleClassName="border-2 border-amber-400/80 bg-amber-300/20 shadow-none [--duration:2.2s]"
+              circleClassName="border-2 border-amber-400/80 bg-amber-300/20 shadow-none [--duration:2.4s]"
             />
           </div>
         )}
 
-        {/* TOP FLOATING CALLOUT OR 4-STAR PROGRESS BAR */}
-        {isSpotlight ? (
-          <div className="relative z-10 mb-1.5 flex flex-col items-center gap-1 whitespace-nowrap shrink-0">
-            <span className="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-rose-500 via-pink-500 to-amber-500 text-white text-[10px] sm:text-[11px] font-black tracking-wide shadow-[0_4px_12px_rgba(244,63,94,0.4)] border-2 border-white flex items-center gap-1 animate-bounce whitespace-nowrap shrink-0">
-              <Sparkles className="w-3 h-3 shrink-0" />
-              <span className="whitespace-nowrap">{completedCount === 4 ? 'HOÀN THÀNH!' : 'VÀO HỌC!'}</span>
+        {/* FLOATING TOP BADGE + 4 GOLDEN STARS */}
+        <div className="relative z-10 mb-2 flex flex-col items-center gap-1">
+          <span
+            className={`px-3.5 py-1 rounded-full text-xs sm:text-[13px] font-black tracking-wide shadow-md border-2 border-white flex items-center gap-1.5 whitespace-nowrap ${isRecommended
+              ? 'bg-gradient-to-r from-rose-500 via-pink-500 to-amber-500 text-white animate-bounce'
+              : completedCount === 4
+                ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white'
+                : isBoss
+                  ? 'bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-400 text-amber-950'
+                  : 'bg-white text-slate-800'
+              }`}
+          >
+            {isRecommended ? (
+              <Sparkles className="w-3.5 h-3.5 shrink-0" />
+            ) : completedCount === 4 ? (
+              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+            ) : isBoss ? (
+              <Trophy className="w-3.5 h-3.5 shrink-0" />
+            ) : (
+              <Sparkles className="w-3.5 h-3.5 text-sky-500 shrink-0" />
+            )}
+            <span>
+              {isRecommended
+                ? 'VÀO HỌC!'
+                : completedCount > 0 && completedCount < 4
+                  ? `Ngày ${dayItem.day} (${completedCount}/4)`
+                  : `Ngày ${dayItem.day}`}
             </span>
+          </span>
 
-            <div className="px-2.5 py-0.5 rounded-full bg-white border-2 border-amber-300 shadow-sm flex items-center gap-0.5 shrink-0">
+          {(isRecommended || completedCount > 0) && (
+            <div className="px-2.5 py-0.5 rounded-full bg-white/95 border border-amber-300 shadow-xs flex items-center gap-1">
               {[0, 1, 2, 3].map((starIdx) => {
                 const earned = starIdx < completedCount;
                 return (
                   <Star
                     key={starIdx}
-                    className={`w-3.5 h-3.5 shrink-0 transition-transform ${
-                      earned
-                        ? 'fill-amber-400 text-amber-500 scale-110'
-                        : 'fill-slate-200 text-slate-300'
-                    }`}
+                    className={`w-3.5 h-3.5 ${earned
+                      ? 'fill-amber-400 text-amber-500'
+                      : 'fill-slate-200 text-slate-300'
+                      }`}
                   />
                 );
               })}
             </div>
-          </div>
-        ) : (
-          <div
-            className={`relative z-10 mb-2 px-3 py-0.5 rounded-full text-[10px] sm:text-[11px] font-black flex items-center gap-1 border-2 shadow-[0_3px_10px_rgba(15,23,42,0.16)] whitespace-nowrap shrink-0 ${
-              isBoss
-                ? 'bg-gradient-to-b from-amber-300 to-amber-400 text-amber-950 border-white'
-                : completedCount > 0
-                ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
-                : 'bg-white text-slate-700 border-slate-200/90'
-            }`}
-          >
-            {isBoss ? (
-              <>
-                <Trophy className="w-3 h-3 text-amber-900 shrink-0" />
-                <span className="whitespace-nowrap">Ngày {dayItem.day}</span>
-              </>
-            ) : completedCount > 0 ? (
-              <>
-                <Star className="w-3 h-3 fill-amber-400 text-amber-500 shrink-0" />
-                <span className="whitespace-nowrap">
-                  Ngày {dayItem.day} ({completedCount}/4)
-                </span>
-              </>
-            ) : (
-              <>
-                <Sparkles className="w-2.5 h-2.5 text-sky-500 shrink-0" />
-                <span className="whitespace-nowrap">Ngày {dayItem.day}</span>
-              </>
-            )}
-          </div>
-        )}
+          )}
+        </div>
 
-        {/* 2-TIER 3D COLLECTIBLE PHONICS BADGE CARD (Multicolor + Magic UI GlareHover) */}
-        <div className="relative z-10 w-[154px] sm:w-[162px] xl:w-[172px]">
-          {/* Deep Saturated 3D Extruded Cliff Base */}
+        {/* 1.5x OVERSIZED CLICKABLE 3D ISLAND CARD */}
+        <button
+          type="button"
+          onClick={() => {
+            setOpenDay(dayItem);
+            playPopSound();
+          }}
+          className={`group/card relative ${isMobile ? 'w-[264px]' : 'w-[238px] lg:w-[258px]'
+            } cursor-pointer border-none bg-transparent p-0 outline-none select-none text-left transition-transform duration-200 hover:-translate-y-1.5 active:translate-y-1`}
+          title={`Mở Ngày ${dayItem.day}: ${dayItem.title}`}
+        >
+          {/* Saturated 3D Cliff Base */}
           <div
-            style={{
-              backgroundColor: isBoss
-                ? '#b45309'
-                : cardPalette.edgeHex,
-            }}
-            className="pointer-events-none absolute inset-0 translate-y-[7px] rounded-[24px] shadow-[0_14px_26px_rgba(15,23,42,0.22)] transition-transform duration-150 group-hover/isl:translate-y-[9px] group-active/isl:translate-y-[3px]"
+            style={{ backgroundColor: isBoss ? '#b45309' : cardPalette.edgeHex }}
+            className="pointer-events-none absolute inset-0 translate-y-[7px] rounded-[28px] shadow-[0_18px_32px_rgba(15,23,42,0.24)]"
           />
 
-          {/* Card Body Wrapped in Magic UI Diagonal GlareHover */}
           <GlareHover
             width="100%"
+            background="#ffffff"
             color="#ffffff"
-            opacity={0.48}
-            duration={550}
-            className={`relative w-full rounded-[24px] border-3 border-white transition-transform duration-150 -translate-y-[1px] group-hover/isl:-translate-y-[4px] group-active/isl:translate-y-[3px] flex flex-col items-stretch overflow-hidden shadow-[inset_0_2px_4px_rgba(255,255,255,0.65)] ${
-              isSpotlight
-                ? 'ring-4 ring-amber-300/90 shadow-[0_0_28px_rgba(251,191,36,0.55)]'
-                : ''
-            }`}
+            opacity={0.4}
+            duration={500}
+            className={`relative w-full rounded-[28px] border-[3px] border-white overflow-hidden shadow-[inset_0_2px_4px_rgba(255,255,255,0.8)] ${isRecommended ? 'ring-4 ring-amber-300/90' : ''
+              }`}
           >
-            {(isSpotlight || isBoss) && (
+            {(isRecommended || isBoss) && (
               <ShineBorder
                 borderWidth={2.5}
-                duration={10}
+                duration={8}
                 shineColor={
                   isBoss
                     ? ['#FDE047', '#F97316', '#F43F5E']
@@ -749,82 +736,72 @@ export function Phonics45DaysMap({
               />
             )}
 
-            {/* TIER 1 (TOP): UNIQUE COLORFUL CANOPY WITH ROUND MASCOT + WHITE 3D RIME */}
+            {/* TIER 1: LARGE MASCOT MEDALLION + GIANT PHONICS RIME */}
             <div
-              className={`relative w-full px-2.5 py-2 bg-gradient-to-br ${
-                isBoss
-                  ? 'from-[#fde047] via-[#f59e0b] to-[#d97706]'
-                  : cardPalette.topCanopyGradient
-              } flex items-center justify-center gap-2 overflow-hidden`}
+              className={`relative w-full px-4 py-3.5 lg:py-4 bg-gradient-to-br ${isBoss
+                ? 'from-[#fde047] via-[#f59e0b] to-[#d97706]'
+                : cardPalette.topCanopyGradient
+                } flex items-center justify-center gap-3.5 overflow-hidden`}
             >
-              {/* Glossy Dome Shine Strip */}
-              <div className="pointer-events-none absolute inset-x-2 top-0.5 h-4 rounded-t-2xl bg-gradient-to-b from-white/45 to-transparent" />
-              {/* Subtle Decorative Polka Dots */}
-              <span className="pointer-events-none absolute -right-2 -bottom-2 w-10 h-10 rounded-full bg-white/15" />
-              <span className="pointer-events-none absolute top-1 left-2 w-2 h-2 rounded-full bg-white/30" />
+              <div className="pointer-events-none absolute inset-x-3 top-0.5 h-5 rounded-t-2xl bg-gradient-to-b from-white/40 to-transparent" />
+              <span className="pointer-events-none absolute -right-3 -bottom-3 w-12 h-12 rounded-full bg-white/15" />
 
-              {/* Round 3D Mascot Sticker Medallion */}
-              <div className="relative z-10 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white border-2 border-white shadow-[0_3px_0_rgba(0,0,0,0.16),inset_0_2px_3px_rgba(255,255,255,0.9)] overflow-hidden flex items-center justify-center flex-shrink-0">
+              <div className="w-14 h-14 lg:w-16 lg:h-16 rounded-full bg-white border-[3px] border-white shadow-[0_4px_0_rgba(0,0,0,0.14),inset_0_2px_4px_rgba(255,255,255,0.9)] flex items-center justify-center overflow-hidden shrink-0">
                 {mascot.imgSrc ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={mascot.imgSrc}
                     alt={mascot.anchorWord}
-                    className="w-8.5 h-8.5 sm:w-9.5 sm:h-9.5 object-contain rounded-full select-none pointer-events-none group-hover/isl:scale-110 transition-transform"
+                    className="w-11 h-11 lg:w-13 lg:h-13 object-contain rounded-full select-none pointer-events-none"
                   />
                 ) : (
-                  <span className="text-xl sm:text-2xl leading-none group-hover/isl:scale-110 transition-transform">
+                  <span className="text-3xl lg:text-4xl leading-none">
                     {mascot.emoji}
                   </span>
                 )}
               </div>
 
-              {/* Bold White 3D Rime Typography + Anchor Label */}
-              <div className="relative z-10 flex flex-col items-start min-w-0">
-                <span
-                  className={`font-black leading-none tracking-tight whitespace-nowrap drop-shadow-[0_2px_0_rgba(0,0,0,0.22)] ${
-                    displayRime.length >= 8
-                      ? 'text-sm sm:text-[15px]'
-                      : displayRime.length >= 6
-                      ? 'text-base sm:text-lg'
-                      : 'text-xl sm:text-[23px]'
-                  } ${isBoss ? 'text-amber-950 drop-shadow-[0_1px_0_rgba(255,255,255,0.5)]' : 'text-white'}`}
+              <div className="min-w-0 text-left">
+                <div
+                  className={`font-black leading-none tracking-tight drop-shadow-[0_2px_0_rgba(0,0,0,0.2)] ${displayRime.length >= 8
+                    ? 'text-lg lg:text-xl'
+                    : displayRime.length >= 6
+                      ? 'text-2xl lg:text-[26px]'
+                      : 'text-3xl lg:text-4xl'
+                    } ${isBoss
+                      ? 'text-amber-950 drop-shadow-[0_1px_0_rgba(255,255,255,0.5)]'
+                      : 'text-white'
+                    }`}
                 >
                   {displayRime}
-                </span>
-                <span
-                  className={`text-[10px] font-extrabold leading-tight mt-0.5 whitespace-nowrap ${
-                    isBoss ? 'text-amber-900' : 'text-white/90'
-                  }`}
+                </div>
+                <div
+                  className={`text-xs lg:text-[13px] font-extrabold mt-1 truncate ${isBoss ? 'text-amber-900' : 'text-white/95'
+                    }`}
                 >
-                  {isSpotlight ? `Ngày ${dayItem.day}` : mascot.anchorWord}
-                </span>
+                  {mascot.anchorWord} • Ngày {dayItem.day}
+                </div>
               </div>
             </div>
 
-            {/* TIER 2 (BOTTOM): CRISP IVORY DECK WITH MINI COLOR-MATCHED WORD CHIPS */}
-            <div className="relative z-10 w-full px-2 py-2 bg-gradient-to-b from-white to-slate-50/95 border-t-2 border-white/80 flex items-center justify-center gap-1">
-              {sampleWords.map((word) => (
+            {/* TIER 2: READABLE SAMPLE WORDS + COMPLETION CHECK */}
+            <div className="relative z-10 w-full px-3 py-2.5 lg:py-3 bg-gradient-to-b from-white to-slate-50 border-t-2 border-white flex items-center justify-center gap-1.5 flex-wrap">
+              {sampleWords.slice(0, 3).map((word) => (
                 <span
                   key={word}
-                  className={`px-1.5 py-0.5 rounded-lg text-[10px] font-extrabold border whitespace-nowrap ${
-                    isBoss
-                      ? 'bg-amber-100 text-amber-900 border-amber-300/90'
-                      : isSpotlight
-                      ? `${cardPalette.activeChipStyle} shadow-2xs`
-                      : cardPalette.chipStyle
-                  }`}
+                  className={`px-2.5 py-1 rounded-xl text-xs lg:text-[13px] font-black border shadow-2xs ${isBoss
+                    ? 'bg-amber-100 text-amber-950 border-amber-300'
+                    : cardPalette.chipStyle
+                    }`}
                 >
                   {word}
                 </span>
               ))}
             </div>
           </GlareHover>
-        </div>
-      </motion.button>
+        </button>
+      </motion.div>
     );
-
-    return cardNode;
   };
 
   return (
@@ -925,11 +902,10 @@ export function Phonics45DaysMap({
                       setSelectedStage(st.stage);
                       playPopSound();
                     }}
-                    className={`px-2 py-1.5 xl:px-3 xl:py-1.5 rounded-xl xl:rounded-2xl text-xs xl:text-sm font-black transition-all cursor-pointer flex items-center gap-1 xl:gap-1.5 border-2 whitespace-nowrap shrink-0 ${
-                      isSelected
-                        ? `bg-gradient-to-b ${st.activeTabGradient} text-white ${st.activeTabShadow} -translate-y-0.5`
-                        : 'bg-white hover:bg-sky-50/70 text-slate-700 border-slate-200/85 shadow-[0_2px_0_#cbd5e1]'
-                    }`}
+                    className={`px-2 py-1.5 xl:px-3 xl:py-1.5 rounded-xl xl:rounded-2xl text-xs xl:text-sm font-black transition-all cursor-pointer flex items-center gap-1 xl:gap-1.5 border-2 whitespace-nowrap shrink-0 ${isSelected
+                      ? `bg-gradient-to-b ${st.activeTabGradient} text-white ${st.activeTabShadow} -translate-y-0.5`
+                      : 'bg-white hover:bg-sky-50/70 text-slate-700 border-slate-200/85 shadow-[0_2px_0_#cbd5e1]'
+                      }`}
                   >
                     <span className="text-sm xl:text-base leading-none shrink-0">
                       {st.emoji}
@@ -977,117 +953,198 @@ export function Phonics45DaysMap({
       </header>
 
       {/* ========================================================================= */}
-      {/* 3. PANORAMIC WINDING SKY MAP (Phương án 2 + Cách A: 3D Phonics Islands!)  */}
+      {/* 3. PANORAMIC HORIZONTAL SKY TRAIL (Ý tưởng 2: Đường đua ngang + Thẻ 1.5x) */}
       {/* ========================================================================= */}
-      <main className={activeStation ? 'hidden' : 'relative z-10 w-full max-w-7xl mx-auto flex-1 flex flex-col items-center justify-center px-3 sm:px-6 pb-4 pt-1 min-h-0'}>
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={selectedStage}
-            initial={{ opacity: 0, scale: 0.97, y: 10 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.97, y: -10 }}
-            transition={{ duration: 0.25 }}
-            className="w-full h-full flex flex-col items-center justify-center"
+      <main
+        className={
+          activeStation
+            ? 'hidden'
+            : 'relative z-10 w-full flex-1 flex flex-col justify-center min-h-0 pb-3 pt-1'
+        }
+      >
+        {/* DESKTOP / TABLET HORIZONTAL SKY TRAIL (md+) */}
+        <div className="hidden md:flex relative w-full flex-1 flex-col items-center justify-center min-h-0">
+          {/* Left Floating 3D Scroll Button */}
+          <button
+            type="button"
+            onClick={() => {
+              scrollTrailBy(-560);
+              playPopSound();
+            }}
+            aria-label="Cuộn sang trái"
+            title="Cuộn sang trái"
+            className="group/scroll fixed md:absolute left-3 lg:left-5 top-1/2 -translate-y-1/2 z-40 w-12 h-12 lg:w-14 lg:h-14 border-none bg-transparent p-0 cursor-pointer outline-none select-none"
           >
-            {/* DESKTOP / TABLET LANDSCAPE PANORAMIC S-CURVE SKY TRAIL (lg+) */}
-            <div className="hidden lg:block relative w-full h-[470px] xl:h-[520px] max-h-[76vh]">
-              {/* High-Contrast Bold-Border Sky Trail SVG (Cách 1) */}
+            <span className="pointer-events-none absolute inset-0 translate-y-[4px] rounded-full bg-[#38bdf8]" />
+            <span className="relative w-full h-full rounded-full bg-white/95 hover:bg-sky-50 border-[3px] border-white text-sky-600 flex items-center justify-center shadow-[0_10px_24px_rgba(2,132,199,0.28)] -translate-y-[1px] group-hover/scroll:-translate-y-[2.5px] group-active/scroll:translate-y-[3px] transition-transform">
+              <ChevronLeft className="w-7 h-7 stroke-[3]" />
+            </span>
+          </button>
+
+          {/* Right Floating 3D Scroll Button */}
+          <button
+            type="button"
+            onClick={() => {
+              scrollTrailBy(560);
+              playPopSound();
+            }}
+            aria-label="Cuộn sang phải"
+            title="Cuộn sang phải"
+            className="group/scroll fixed md:absolute right-3 lg:right-5 top-1/2 -translate-y-1/2 z-40 w-12 h-12 lg:w-14 lg:h-14 border-none bg-transparent p-0 cursor-pointer outline-none select-none"
+          >
+            <span className="pointer-events-none absolute inset-0 translate-y-[4px] rounded-full bg-[#38bdf8]" />
+            <span className="relative w-full h-full rounded-full bg-white/95 hover:bg-sky-50 border-[3px] border-white text-sky-600 flex items-center justify-center shadow-[0_10px_24px_rgba(2,132,199,0.28)] -translate-y-[1px] group-hover/scroll:-translate-y-[2.5px] group-active/scroll:translate-y-[3px] transition-transform">
+              <ChevronRight className="w-7 h-7 stroke-[3]" />
+            </span>
+          </button>
+
+          {/* Horizontally Scrollable Panoramic Sky Canvas */}
+          <div
+            ref={trailScrollRef}
+            onWheel={(e) => {
+              if (e.deltaY !== 0 && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+                e.currentTarget.scrollLeft += e.deltaY;
+              }
+            }}
+            className="w-full overflow-x-auto no-scrollbar scroll-smooth px-6 lg:px-12 py-2"
+          >
+            <div
+              className="relative mx-auto"
+              style={{
+                width: `${horizontalTrail.width}px`,
+                height: `${TRAIL_HEIGHT}px`,
+              }}
+            >
+              {/* 4-Layer Winding Sky Road + Stepping Stones SVG */}
               <svg
-                viewBox="0 0 1000 520"
+                viewBox={`0 0 ${horizontalTrail.width} ${TRAIL_HEIGHT}`}
                 preserveAspectRatio="none"
                 className="pointer-events-none absolute inset-0 w-full h-full z-0 overflow-visible"
               >
                 <defs>
-                  <linearGradient id="phonics-road-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <linearGradient
+                    id="phonics-road-grad"
+                    x1="0%"
+                    y1="0%"
+                    x2="100%"
+                    y2="0%"
+                  >
                     <stop offset="0%" stopColor={currentStageTheme.roadStart} />
                     <stop offset="50%" stopColor={currentStageTheme.roadMid} />
                     <stop offset="100%" stopColor={currentStageTheme.roadEnd} />
                   </linearGradient>
-                  <filter id="phonics-road-shadow" x="-10%" y="-10%" width="120%" height="120%">
-                    <feDropShadow dx="0" dy="5" stdDeviation="4" floodColor="#0f172a" floodOpacity="0.28" />
-                  </filter>
                 </defs>
 
-                <g filter="url(#phonics-road-shadow)">
-                  {/* 1. Deep Stage-Colored Bold Outer Contrast Border */}
-                  <path
-                    d={windingPathD}
-                    fill="none"
-                    stroke={currentStageTheme.roadBorder}
-                    strokeWidth="25"
-                    strokeLinecap="round"
-                  />
-                  {/* 2. Crisp White Inner Halo Rim */}
-                  <path
-                    d={windingPathD}
-                    fill="none"
-                    stroke="#ffffff"
-                    strokeWidth="19"
-                    strokeLinecap="round"
-                  />
-                  {/* 3. Rich Saturated Coral-Amber / Stage Gradient Core */}
-                  <path
-                    d={windingPathD}
-                    fill="none"
-                    stroke="url(#phonics-road-grad)"
-                    strokeWidth="13.5"
-                    strokeLinecap="round"
-                  />
-                  {/* 4. Animated Crisp White Stepping Stones */}
-                  <path
-                    d={windingPathD}
-                    fill="none"
-                    stroke="#ffffff"
-                    strokeWidth="4.5"
-                    strokeDasharray="13 15"
-                    strokeLinecap="round"
-                    className="animate-sky-road"
-                  />
-                </g>
+                {horizontalTrail.pathD && (
+                  <>
+                    {/* 1. Soft sky drop shadow */}
+                    <path
+                      d={horizontalTrail.pathD}
+                      fill="none"
+                      stroke="rgba(14, 116, 144, 0.2)"
+                      strokeWidth={34}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      transform="translate(0, 7)"
+                    />
+                    {/* 2. Colored outer rim */}
+                    <path
+                      d={horizontalTrail.pathD}
+                      fill="none"
+                      stroke={currentStageTheme.roadBorder}
+                      strokeWidth={28}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    {/* 3. White road curb */}
+                    <path
+                      d={horizontalTrail.pathD}
+                      fill="none"
+                      stroke="#ffffff"
+                      strokeWidth={21}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    {/* 4. Bold saturated gradient track */}
+                    <path
+                      d={horizontalTrail.pathD}
+                      fill="none"
+                      stroke="url(#phonics-road-grad)"
+                      strokeWidth={15}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    {/* 5. Animated marching dashes */}
+                    <path
+                      d={horizontalTrail.pathD}
+                      fill="none"
+                      stroke="#ffffff"
+                      strokeWidth={4.5}
+                      strokeLinecap="round"
+                      strokeDasharray="16 14"
+                      className="animate-sky-road"
+                    />
+                  </>
+                )}
+
+                {/* Circular White Stepping Stones under each Island Node */}
+                {horizontalTrail.points.map((pt) => (
+                  <g key={pt.day}>
+                    <circle cx={pt.x} cy={pt.y} r={16} fill="#ffffff" />
+                    <circle
+                      cx={pt.x}
+                      cy={pt.y}
+                      r={10}
+                      fill={currentStageTheme.roadMid}
+                    />
+                  </g>
+                ))}
               </svg>
 
-              {/* Positioned 3D Phonics Islands along the Winding Trail */}
+              {/* Positioned 1.5x Oversized Island Nodes along the Winding Sky Trail */}
               {stageDays.map((dayItem, idx) => {
-                const pos = windingCoords[idx] || { x: 50, y: 50 };
-                return (
-                  <div
-                    key={dayItem.day}
-                    style={{
-                      left: `${pos.x}%`,
-                      top: `${pos.y}%`,
-                      zIndex: dayItem.day === 1 ? 25 : 15 + idx,
-                    }}
-                    className="absolute -translate-x-1/2 -translate-y-1/2"
-                  >
-                    {renderPhonicsIslandNode(dayItem, idx)}
-                  </div>
-                );
-              })}
-            </div>
+                const pt = horizontalTrail.points[idx];
+                if (!pt) return null;
 
-            {/* MOBILE / TABLET PORTRAIT DUOLINGO-STYLE WINDING SNAKE TRAIL (< lg) */}
-            <div className="flex lg:hidden flex-col items-center gap-5 w-full max-w-md py-6 overflow-x-hidden">
-              {stageDays.map((dayItem, idx) => {
-                const waveOffsets = [
-                  'translate-x-0',
-                  'translate-x-10 sm:translate-x-16',
-                  'translate-x-0',
-                  '-translate-x-10 sm:-translate-x-16',
-                ];
                 return (
                   <div
                     key={dayItem.day}
-                    className={`relative flex flex-col items-center transition-transform ${
-                      waveOffsets[idx % waveOffsets.length]
-                    }`}
+                    className="absolute -translate-x-1/2 -translate-y-1/2"
+                    style={{ left: `${pt.x}px`, top: `${pt.y}px` }}
                   >
-                    {renderPhonicsIslandNode(dayItem, idx)}
+                    {renderHorizontalIslandNode(dayItem, idx, false)}
                   </div>
                 );
               })}
             </div>
-          </motion.div>
-        </AnimatePresence>
+          </div>
+
+          {/* Subtle Panoramic Trail Hint Bar */}
+          <div className="mt-1 px-4 py-1.5 rounded-full bg-white/85 backdrop-blur-sm border-2 border-white shadow-sm text-xs font-extrabold text-sky-700 flex items-center gap-2 font-fredoka">
+            <span>
+              Chặng {selectedStage}: {currentStageTheme.shortLabel} ({stageDays.length} ngày)
+            </span>
+            <span className="text-sky-400">•</span>
+            <span>Lướt ngang hoặc bấm mũi tên để xem toàn chặng đường</span>
+          </div>
+        </div>
+
+        {/* MOBILE PORTRAIT OVERSIZED SNAKE TRAIL (< md) */}
+        <div className="flex md:hidden flex-col items-center gap-6 px-4 py-4 overflow-y-auto">
+          {stageDays.map((dayItem, idx) => (
+            <React.Fragment key={dayItem.day}>
+              {renderHorizontalIslandNode(dayItem, idx, true)}
+              {idx < stageDays.length - 1 && (
+                <div
+                  className="w-2.5 h-8 rounded-full border-2 border-white shadow-sm"
+                  style={{
+                    background: `linear-gradient(180deg, ${currentStageTheme.roadStart}, ${currentStageTheme.roadEnd})`,
+                  }}
+                />
+              )}
+            </React.Fragment>
+          ))}
+        </div>
       </main>
 
       {/* ========================================================================= */}
@@ -1199,11 +1256,10 @@ export function Phonics45DaysMap({
                             {/* Top Row: Station Step Badge + Duration Pill */}
                             <div className="relative z-10 flex items-center justify-between gap-2 mb-3.5">
                               <span
-                                className={`text-[11px] font-black px-3 py-1 rounded-full tracking-wide ${
-                                  isDone
-                                    ? 'bg-emerald-500 text-white shadow-xs'
-                                    : st.pillBg
-                                }`}
+                                className={`text-[11px] font-black px-3 py-1 rounded-full tracking-wide ${isDone
+                                  ? 'bg-emerald-500 text-white shadow-xs'
+                                  : st.pillBg
+                                  }`}
                               >
                                 {st.badge}
                               </span>
@@ -1239,11 +1295,10 @@ export function Phonics45DaysMap({
                                   {st.title}
                                 </h4>
                                 <p
-                                  className={`text-xs sm:text-[13px] font-bold mt-0.5 leading-snug ${
-                                    isDone
-                                      ? 'text-emerald-600 dark:text-emerald-400 flex items-center gap-1'
-                                      : st.accentText
-                                  }`}
+                                  className={`text-xs sm:text-[13px] font-bold mt-0.5 leading-snug ${isDone
+                                    ? 'text-emerald-600 dark:text-emerald-400 flex items-center gap-1'
+                                    : st.accentText
+                                    }`}
                                 >
                                   {isDone ? (
                                     <>
@@ -1275,18 +1330,16 @@ export function Phonics45DaysMap({
                             >
                               {/* 3D Extruded Shadow Base */}
                               <span
-                                className={`pointer-events-none absolute inset-0 translate-y-[3.5px] rounded-full ${
-                                  isDone ? 'bg-[#065f46]' : st.btnEdge
-                                }`}
+                                className={`pointer-events-none absolute inset-0 translate-y-[3.5px] rounded-full ${isDone ? 'bg-[#065f46]' : st.btnEdge
+                                  }`}
                               />
 
                               {/* 3D Pushable Front Face */}
                               <span
-                                className={`relative inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs sm:text-[13px] font-black text-white border transition-transform duration-100 -translate-y-[1px] group-hover/btn:-translate-y-[2.5px] group-active/btn:translate-y-[2.5px] shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.45)] whitespace-nowrap ${
-                                  isDone
-                                    ? 'bg-gradient-to-b from-emerald-400 via-emerald-500 to-teal-600 border-emerald-200'
-                                    : st.btnFront
-                                }`}
+                                className={`relative inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs sm:text-[13px] font-black text-white border transition-transform duration-100 -translate-y-[1px] group-hover/btn:-translate-y-[2.5px] group-active/btn:translate-y-[2.5px] shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.45)] whitespace-nowrap ${isDone
+                                  ? 'bg-gradient-to-b from-emerald-400 via-emerald-500 to-teal-600 border-emerald-200'
+                                  : st.btnFront
+                                  }`}
                               >
                                 <span>{isDone ? 'Chơi lại' : 'Vào trạm'}</span>
                                 <ArrowRight className="w-3.5 h-3.5 stroke-[2.8]" />

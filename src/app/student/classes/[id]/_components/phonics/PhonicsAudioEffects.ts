@@ -23,7 +23,7 @@ function getAudioContext(): AudioContext | null {
     }
   }
   if (audioCtx && audioCtx.state === 'suspended') {
-    audioCtx.resume().catch(() => {});
+    audioCtx.resume().catch(() => { });
   }
   return audioCtx;
 }
@@ -35,7 +35,7 @@ export function triggerConfetti() {
     if (typeof winConfetti === 'function') {
       winConfetti({ particleCount: 50, spread: 70, origin: { y: 0.6 } });
     }
-  } catch {}
+  } catch { }
 }
 
 export function playPopSound() {
@@ -498,7 +498,7 @@ export function playAnimalSound(word: string) {
 // JOLLY PHONICS & STUDIO AUDIO PLAYBACK (AUTHENTIC RECORDINGS)
 // -------------------------------------------------------------
 
-const AUDIO_VERSION = 'v7_r2_loud_085';
+const AUDIO_VERSION = 'v12_story_quizzes_225';
 const audioCache = new Map<string, HTMLAudioElement>();
 let activeSpokenAudio: HTMLAudioElement | null = null;
 let activeSpokenAbort: (() => void) | null = null;
@@ -511,7 +511,7 @@ export function stopSpokenAudio() {
     try {
       activeSpokenAudio.pause();
       activeSpokenAudio.currentTime = 0;
-    } catch {}
+    } catch { }
     activeSpokenAudio = null;
   }
   if (activeSpokenAbort) {
@@ -522,7 +522,7 @@ export function stopSpokenAudio() {
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
     try {
       window.speechSynthesis.cancel();
-    } catch {}
+    } catch { }
   }
 }
 
@@ -541,7 +541,7 @@ function enqueuePreloadUrl(url: string) {
     audio.preload = 'auto';
     audio.load();
     audioCache.set(url, audio);
-  } catch {}
+  } catch { }
 }
 
 export function preloadJollyPhonicsAudio(
@@ -725,7 +725,7 @@ function playAudioFromUrl(
     if (canReuseCached) {
       try {
         audio.currentTime = 0;
-      } catch {}
+      } catch { }
     }
     audio.volume = 1.0;
     audio.playbackRate = options?.playbackRate ?? 1.0;
@@ -1007,7 +1007,6 @@ export function playSpokenText(text: string, rate: number = 0.82): Promise<void>
       maxTimeoutMs: 12000,
       ttsFallbackText: trimmed,
       ttsRate: rate,
-      playbackRate: 0.8,
     });
   }
 

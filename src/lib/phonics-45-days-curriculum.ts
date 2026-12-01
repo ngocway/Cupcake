@@ -1,4 +1,9 @@
-import type { PhonicsDayData, PhonicsWordItem } from './phonics-45-days-units';
+import type {
+  PhonicsDayData,
+  PhonicsStoryQuizQuestion,
+  PhonicsWordItem,
+} from './phonics-45-days-units';
+import { PHONICS_EXTRA_STORY_QUIZZES } from './phonics-45-days-story-quizzes';
 
 type CompactWordTuple = [
   word: string,
@@ -39,6 +44,13 @@ function toDayData(spec: CompactDaySpec): PhonicsDayData {
     })
   );
 
+  const baseQuestion: PhonicsStoryQuizQuestion = {
+    question: spec.quizQuestion,
+    options: spec.quizOptions,
+    correctAnswer: spec.quizCorrectAnswer,
+    explanation: `[EN] ${spec.quizExplanationEn} | [VI] ${spec.quizExplanationVi}`,
+  };
+
   return {
     day: spec.day,
     stage: spec.stage,
@@ -50,12 +62,11 @@ function toDayData(spec: CompactDaySpec): PhonicsDayData {
     decodableStory: {
       title: spec.storyTitle,
       lines: spec.storyLines,
-      comprehensionQuestion: {
-        question: spec.quizQuestion,
-        options: spec.quizOptions,
-        correctAnswer: spec.quizCorrectAnswer,
-        explanation: `[EN] ${spec.quizExplanationEn} | [VI] ${spec.quizExplanationVi}`,
-      },
+      comprehensionQuestion: baseQuestion,
+      comprehensionQuestions: [
+        baseQuestion,
+        ...(PHONICS_EXTRA_STORY_QUIZZES[spec.day] || []),
+      ],
     },
   };
 }
