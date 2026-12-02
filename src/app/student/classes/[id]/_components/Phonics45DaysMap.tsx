@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
@@ -25,9 +26,18 @@ import {
 } from '@/lib/phonics-45-days-units';
 import { PhonicsBlendingLab } from './phonics/PhonicsBlendingLab';
 import { PhonicsFlashcardsStation } from './phonics/PhonicsFlashcardsStation';
-import { PhonicsReflexGame } from './phonics/PhonicsReflexGame';
 import { PhonicsDecodableStoryStation } from './phonics/PhonicsDecodableStoryStation';
 import { playPopSound } from './phonics/PhonicsAudioEffects';
+
+const PhonicsReflexGame = dynamic(
+  () => import('./phonics/PhonicsReflexGame').then((m) => m.PhonicsReflexGame),
+  { ssr: false }
+);
+
+const PhonicsMonsterGame = dynamic(
+  () => import('./phonics/PhonicsMonsterGame').then((m) => m.PhonicsMonsterGame),
+  { ssr: false }
+);
 import { ShineBorder } from '@/components/ui/shine-border';
 import { SparklesText } from '@/components/ui/sparkles-text';
 import { Particles } from '@/components/ui/particles';
@@ -100,7 +110,7 @@ const PHONICS_STATIONS: PhonicsStationDef[] = [
     order: 3,
     badge: '🎮 Trạm 3: Luyện Tập',
     title: 'Trò Chơi Phản Xạ',
-    subtitle: 'Bong bóng phản xạ nhanh',
+    subtitle: 'Quái vật ăn từ & Bong bóng',
     time: '10p',
     xp: 20,
     iconBg: 'from-amber-400 to-orange-500',
@@ -419,6 +429,7 @@ export function Phonics45DaysMap({
   const trailScrollRef = useRef<HTMLDivElement | null>(null);
   const [openDay, setOpenDay] = useState<(typeof PHONICS_45_DAY_OVERVIEW)[0] | null>(null);
   const [activeStation, setActiveStation] = useState<PhonicsStationKey | null>(null);
+  const [station3Mode, setStation3Mode] = useState<'monster' | 'bubbles'>('monster');
   const [completedStations, setCompletedStations] = useState<
     Record<string, PhonicsCompletedStationRecord>
   >(initialCompletedStations);
@@ -1311,6 +1322,44 @@ export function Phonics45DaysMap({
                                 </p>
                               </div>
                             </div>
+
+                            {st.key === 'game' && (
+                              <div
+                                onClick={(e) => e.stopPropagation()}
+                                className="relative z-10 inline-flex items-center gap-1 p-1 mb-3 rounded-xl bg-amber-100/80 dark:bg-slate-900/70 border border-amber-200 dark:border-slate-700"
+                              >
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setStation3Mode('monster');
+                                    playPopSound();
+                                  }}
+                                  className={`px-2.5 py-1 rounded-lg text-[11px] font-black transition-all cursor-pointer ${
+                                    station3Mode === 'monster'
+                                      ? 'bg-emerald-500 text-white shadow-xs'
+                                      : 'text-amber-800 dark:text-slate-300 hover:bg-white/60'
+                                  }`}
+                                >
+                                  👾 Quái vật
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setStation3Mode('bubbles');
+                                    playPopSound();
+                                  }}
+                                  className={`px-2.5 py-1 rounded-lg text-[11px] font-black transition-all cursor-pointer ${
+                                    station3Mode === 'bubbles'
+                                      ? 'bg-sky-500 text-white shadow-xs'
+                                      : 'text-amber-800 dark:text-slate-300 hover:bg-white/60'
+                                  }`}
+                                >
+                                  🫧 Bong bóng
+                                </button>
+                              </div>
+                            )}
                           </div>
 
                           {/* Bottom Row: XP Pill + Uiverse 3D Pushable CTA Button */}
@@ -1427,9 +1476,29 @@ export function Phonics45DaysMap({
           }
 
           if (activeStation === 'game') {
+            if (station3Mode === 'monster') {
+              return (
+                <PhonicsMonsterGame
+                  key={`d${openDay.day}-monster`}
+                  dayData={activeDayData}
+                  onClose={() => {
+                    setActiveStation(null);
+                    playPopSound();
+                  }}
+                  onComplete={(score) => {
+                    markStationCompleted(openDay.day, 'game', score);
+                  }}
+                  isAlreadyCompleted={Boolean(
+                    completedStations[`d${openDay.day}-game`]
+                  )}
+                  onSwitchToBubbles={() => setStation3Mode('bubbles')}
+                />
+              );
+            }
+
             return (
               <PhonicsReflexGame
-                key={`d${openDay.day}-game`}
+                key={`d${openDay.day}-bubbles`}
                 dayData={activeDayData}
                 onClose={() => {
                   setActiveStation(null);
@@ -1441,6 +1510,7 @@ export function Phonics45DaysMap({
                 isAlreadyCompleted={Boolean(
                   completedStations[`d${openDay.day}-game`]
                 )}
+                onSwitchToMonster={() => setStation3Mode('monster')}
               />
             );
           }

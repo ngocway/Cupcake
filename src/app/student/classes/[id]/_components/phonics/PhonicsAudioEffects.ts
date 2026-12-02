@@ -207,6 +207,80 @@ export function playWrongSound() {
   osc.stop(now + 0.2);
 }
 
+/**
+ * Playful 3-bite crispy cookie crunch sound effect when monster eats the right word.
+ */
+export function playCrunchSound(bites: number = 3) {
+  const ctx = getAudioContext();
+  if (!ctx) return;
+
+  for (let i = 0; i < bites; i++) {
+    const start = ctx.currentTime + i * 0.16;
+    const duration = 0.095;
+    const bufferSize = Math.floor(ctx.sampleRate * duration);
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+
+    for (let j = 0; j < bufferSize; j++) {
+      const decay = Math.pow(1 - j / bufferSize, 1.5);
+      data[j] = (Math.random() * 2 - 1) * decay;
+    }
+
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(1250 + i * 180, start);
+    filter.Q.setValueAtTime(1.6, start);
+
+    const noiseGain = ctx.createGain();
+    noiseGain.gain.setValueAtTime(0.45, start);
+    noiseGain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+
+    noise.connect(filter);
+    filter.connect(noiseGain);
+    noiseGain.connect(ctx.destination);
+    noise.start(start);
+    noise.stop(start + duration);
+
+    const chewOsc = ctx.createOscillator();
+    const chewGain = ctx.createGain();
+    chewOsc.type = 'triangle';
+    chewOsc.frequency.setValueAtTime(210 - i * 15, start);
+    chewOsc.frequency.exponentialRampToValueAtTime(85, start + 0.09);
+    chewGain.gain.setValueAtTime(0.28, start);
+    chewGain.gain.exponentialRampToValueAtTime(0.001, start + 0.09);
+    chewOsc.connect(chewGain);
+    chewGain.connect(ctx.destination);
+    chewOsc.start(start);
+    chewOsc.stop(start + 0.09);
+  }
+}
+
+/**
+ * Gentle silly spring-boing sound when monster spits out a wrong cookie.
+ */
+export function playMonsterOopsSound() {
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(340, now);
+  osc.frequency.exponentialRampToValueAtTime(150, now + 0.24);
+
+  gain.gain.setValueAtTime(0.26, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.25);
+}
+
 // -------------------------------------------------------------
 // TRAIN SOUND EFFECTS (Web Audio API Synthesizers)
 // -------------------------------------------------------------

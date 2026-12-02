@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import Image from 'next/image';
 import {
   Volume2,
   ArrowLeft,
@@ -27,6 +28,7 @@ import {
   triggerConfetti,
 } from './PhonicsAudioEffects';
 import { PhonicsWordIllustration } from './PhonicsWordIllustrations';
+import { MONSTER_STAGE_THEMES } from './PhonicsMonsterCharacter';
 import { Particles } from '@/components/ui/particles';
 import { Ripple } from '@/components/ui/ripple';
 import { NumberTicker } from '@/components/ui/number-ticker';
@@ -38,6 +40,7 @@ export interface PhonicsReflexGameProps {
   onComplete: (score: number, xp: number) => void;
   isAlreadyCompleted?: boolean;
   onClose?: () => void;
+  onSwitchToMonster?: () => void;
 }
 
 interface RoundData {
@@ -105,26 +108,26 @@ function fireBubbleBurstConfetti(particleCount = 70) {
 }
 
 /**
- * Subtle iridescent soap-bubble tint variations per slot (neutral so none implies right/wrong)
+ * Clean unified crystal sky-glass bubble styling (crisp, cohesive, zero visual clutter)
  */
 const BUBBLE_IRIDESCENCE = [
   {
-    bg: 'radial-gradient(circle at 30% 26%, rgba(255,255,255,0.96) 0%, rgba(224,242,254,0.78) 45%, rgba(186,230,253,0.58) 78%, rgba(244,114,182,0.22) 100%)',
+    bg: 'radial-gradient(circle at 30% 24%, rgba(255,255,255,0.97) 0%, rgba(224,242,254,0.82) 48%, rgba(125,211,252,0.62) 84%, rgba(56,189,248,0.46) 100%)',
     shadow:
-      'inset -10px -14px 26px rgba(56,189,248,0.32), inset 10px 12px 24px rgba(255,255,255,0.96), inset 0 0 18px rgba(244,114,182,0.18), 0 16px 34px rgba(14,165,233,0.18), 0 6px 0 rgba(125,211,252,0.65)',
-    border: 'border-white/90',
+      'inset -10px -14px 26px rgba(14,165,233,0.28), inset 10px 12px 24px rgba(255,255,255,0.98), 0 18px 34px rgba(2,132,199,0.2), 0 7px 0 rgba(56,189,248,0.65)',
+    border: 'border-white',
   },
   {
-    bg: 'radial-gradient(circle at 30% 26%, rgba(255,255,255,0.96) 0%, rgba(254,243,199,0.72) 44%, rgba(199,210,254,0.54) 78%, rgba(56,189,248,0.25) 100%)',
+    bg: 'radial-gradient(circle at 30% 24%, rgba(255,255,255,0.97) 0%, rgba(224,247,250,0.82) 48%, rgba(165,243,252,0.62) 84%, rgba(34,211,238,0.44) 100%)',
     shadow:
-      'inset -10px -14px 26px rgba(129,140,248,0.28), inset 10px 12px 24px rgba(255,255,255,0.96), inset 0 0 18px rgba(251,191,36,0.2), 0 16px 34px rgba(99,102,241,0.15), 0 6px 0 rgba(165,180,252,0.6)',
-    border: 'border-white/90',
+      'inset -10px -14px 26px rgba(6,182,212,0.26), inset 10px 12px 24px rgba(255,255,255,0.98), 0 18px 34px rgba(14,165,233,0.18), 0 7px 0 rgba(103,232,249,0.65)',
+    border: 'border-white',
   },
   {
-    bg: 'radial-gradient(circle at 30% 26%, rgba(255,255,255,0.96) 0%, rgba(209,250,229,0.74) 44%, rgba(186,230,253,0.56) 78%, rgba(251,191,36,0.22) 100%)',
+    bg: 'radial-gradient(circle at 30% 24%, rgba(255,255,255,0.97) 0%, rgba(224,242,254,0.84) 48%, rgba(147,197,253,0.62) 84%, rgba(96,165,250,0.44) 100%)',
     shadow:
-      'inset -10px -14px 26px rgba(16,185,129,0.26), inset 10px 12px 24px rgba(255,255,255,0.96), inset 0 0 18px rgba(56,189,248,0.2), 0 16px 34px rgba(16,185,129,0.16), 0 6px 0 rgba(110,231,183,0.6)',
-    border: 'border-white/90',
+      'inset -10px -14px 26px rgba(59,130,246,0.24), inset 10px 12px 24px rgba(255,255,255,0.98), 0 18px 34px rgba(37,99,235,0.16), 0 7px 0 rgba(147,197,253,0.68)',
+    border: 'border-white',
   },
 ];
 
@@ -141,6 +144,7 @@ export function PhonicsReflexGame({
   dayData = PHONICS_DAY_1_DATA,
   onComplete,
   onClose,
+  onSwitchToMonster,
 }: PhonicsReflexGameProps) {
   const words = dayData.words;
   const TOTAL_ROUNDS = Math.max(words.length, Math.min(5, words.length * 2));
@@ -329,30 +333,22 @@ export function PhonicsReflexGame({
         </motion.div>
       ))}
 
-      {/* Magic UI Twinkling Sky & Sunny Particles */}
+      {/* Subtle Twinkling Sky Sparkles */}
       <Particles
         className="absolute inset-0 z-0"
-        quantity={45}
-        staticity={45}
-        ease={60}
-        size={1.7}
-        color="#0ea5e9"
-      />
-      <Particles
-        className="absolute inset-0 z-0"
-        quantity={35}
-        staticity={50}
-        ease={65}
-        size={1.9}
-        color="#f59e0b"
+        quantity={14}
+        staticity={55}
+        ease={70}
+        size={1.6}
+        color="#38bdf8"
       />
 
       {/* ========================================================================= */}
       {/* 1. CLEAN FLOATING TOP HUD (Matches Station 1 & 2 Minimalist Chrome)       */}
       {/* ========================================================================= */}
       <header className="relative z-30 w-full px-2.5 py-2 sm:px-6 sm:py-3.5 flex items-center justify-between gap-1.5 sm:gap-2 bg-transparent flex-shrink-0">
-        {/* Left: Back to Map */}
-        <div className="flex-shrink-0">
+        {/* Left: Back to Map + Mode Switch */}
+        <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
           {onClose && (
             <button
               type="button"
@@ -362,6 +358,21 @@ export function PhonicsReflexGame({
               <ArrowLeft className="w-4 h-4 text-sky-600" />
               <span className="hidden sm:inline">Quay lại Bản đồ</span>
               <span className="sm:hidden">Bản đồ</span>
+            </button>
+          )}
+
+          {onSwitchToMonster && !isGameOver && (
+            <button
+              type="button"
+              onClick={() => {
+                playPopSound();
+                onSwitchToMonster();
+              }}
+              className="px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs sm:text-sm flex items-center gap-1.5 border-2 border-white shadow-[0_3px_0_#047857] transition-all cursor-pointer"
+              title="Đổi sang game Quái vật ăn từ vựng"
+            >
+              <span>👾</span>
+              <span className="hidden md:inline">Quái vật</span>
             </button>
           )}
         </div>
@@ -584,11 +595,12 @@ export function PhonicsReflexGame({
                                 stiffness: 420,
                                 damping: 16,
                               }}
-                              className="relative z-10 w-18 h-18 sm:w-30 sm:h-30 md:w-34 md:h-34 flex items-center justify-center -mb-1 drop-shadow-[0_6px_12px_rgba(16,185,129,0.25)]"
+                              className="relative z-10 w-16 h-16 sm:w-26 sm:h-26 md:w-28 md:h-28 rounded-full bg-white/95 ring-3 ring-white overflow-hidden flex items-center justify-center mb-1 shadow-[0_6px_14px_rgba(16,185,129,0.28)]"
                             >
                               <PhonicsWordIllustration
                                 word={opt.word}
-                                size={120}
+                                size={108}
+                                frameless
                               />
                             </motion.div>
                           )}
@@ -644,6 +656,35 @@ export function PhonicsReflexGame({
               );
             })}
           </div>
+
+          {/* Mini 3D Monster Mascot Companion Cheerleader */}
+          {(() => {
+            const stageTheme = MONSTER_STAGE_THEMES[dayData.stage] || MONSTER_STAGE_THEMES[1];
+            const mascotSrc = solvedWord
+              ? '/phonics/monster/monster-happy.png'
+              : wrongShakingWord
+              ? '/phonics/monster/monster-oops.png'
+              : '/phonics/monster/monster-hungry.png';
+            return (
+              <motion.div
+                animate={solvedWord ? { y: [0, -14, 0] } : { y: [0, -5, 0] }}
+                transition={{ duration: solvedWord ? 0.6 : 2.6, repeat: Infinity, ease: 'easeInOut' }}
+                className="pointer-events-none hidden md:block fixed bottom-3 right-5 z-20 w-28 h-28"
+              >
+                <Image
+                  src={mascotSrc}
+                  alt={stageTheme.name}
+                  width={120}
+                  height={120}
+                  unoptimized
+                  style={{
+                    filter: `${stageTheme.hueFilter !== 'none' ? stageTheme.hueFilter + ' ' : ''}drop-shadow(0 8px 14px rgba(15,23,42,0.18))`,
+                  }}
+                  className="w-full h-full object-contain"
+                />
+              </motion.div>
+            );
+          })()}
         </main>
       ) : (
         /* ========================================================================= */
