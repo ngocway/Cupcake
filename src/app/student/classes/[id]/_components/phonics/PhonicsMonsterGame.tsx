@@ -1277,6 +1277,20 @@ export function PhonicsMonsterGame({
                 <span>Cho ăn lại</span>
               </button>
 
+              {onSwitchToBubbles && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    playPopSound();
+                    onSwitchToBubbles();
+                  }}
+                  className="px-5 py-2.5 rounded-full bg-sky-100 hover:bg-sky-200 text-sky-800 border-2 border-sky-200 font-extrabold text-sm transition-all cursor-pointer flex items-center gap-1.5"
+                >
+                  <span>🫧</span>
+                  <span>Thử Bong Bóng</span>
+                </button>
+              )}
+
               {onClose && (
                 <CoolMode options={VICTORY_COOL_OPTIONS} className="inline-flex">
                   <button

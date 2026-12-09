@@ -730,6 +730,20 @@ export function PhonicsReflexGame({
                 <span>Chơi ván mới</span>
               </button>
 
+              {onSwitchToMonster && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    playPopSound();
+                    onSwitchToMonster();
+                  }}
+                  className="px-5 py-2.5 rounded-full bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border-2 border-emerald-200 font-extrabold text-sm transition-all cursor-pointer flex items-center gap-1.5"
+                >
+                  <span>👾</span>
+                  <span>Thử Quái Vật</span>
+                </button>
+              )}
+
               {onClose && (
                 <CoolMode options={BUBBLE_COOL_OPTIONS} className="inline-flex">
                   <button

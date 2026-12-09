@@ -55,6 +55,7 @@ export interface PhonicsBlendingLabProps {
   onComplete: (xp: number) => void;
   isAlreadyCompleted?: boolean;
   onClose?: () => void;
+  onSwitchToBirds?: () => void;
 }
 
 const VOWEL_IPA_MAP: Record<string, string> = {
@@ -69,7 +70,7 @@ const VOWEL_IPA_MAP: Record<string, string> = {
  * Keeps only the primary Vietnamese meaning before "/" and strips parenthetical notes
  * so the label stays short and matches the illustration cleanly.
  */
-function formatShortMeaningVi(raw?: string): string {
+export function formatShortMeaningVi(raw?: string): string {
   if (!raw) return '';
   return raw
     .split('/')[0]
@@ -77,7 +78,7 @@ function formatShortMeaningVi(raw?: string): string {
     .trim();
 }
 
-function splitWordForBubbles(wordItem: PhonicsWordItem, fallbackVowel: string) {
+export function splitWordForBubbles(wordItem: PhonicsWordItem, fallbackVowel: string) {
   const onset = (wordItem.onset || '').toLowerCase().trim();
   const rime = (wordItem.rime || '').toLowerCase().trim();
   const vowelIdx = rime.search(/[aeiou]/);
@@ -562,6 +563,7 @@ export function PhonicsBlendingLab({
   onComplete,
   isAlreadyCompleted = false,
   onClose,
+  onSwitchToBirds,
 }: PhonicsBlendingLabProps) {
   const words = dayData.words;
   const rime = dayData.rime;
@@ -958,8 +960,8 @@ export function PhonicsBlendingLab({
 
         {/* TOP TRANSPARENT FLOATING HEADER */}
         <header className="relative z-30 w-full px-3 py-2 sm:px-6 sm:py-3 flex items-center justify-between gap-2 bg-transparent pointer-events-none flex-shrink-0">
-          {/* Left: 3D Back to Map */}
-          <div className="pointer-events-auto">
+          {/* Left: 3D Back to Map + Mode Switch */}
+          <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2">
             {onClose && (
               <button
                 type="button"
@@ -969,6 +971,21 @@ export function PhonicsBlendingLab({
                 <ArrowLeft className="w-4 h-4 text-sky-600" />
                 <span className="hidden sm:inline">Quay lại Bản đồ</span>
                 <span className="sm:hidden">Bản đồ</span>
+              </button>
+            )}
+
+            {onSwitchToBirds && mode === 'explore' && (
+              <button
+                type="button"
+                onClick={() => {
+                  playPopSound();
+                  onSwitchToBirds();
+                }}
+                className="px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-2xl bg-amber-300 hover:bg-amber-200 text-slate-900 font-black text-xs sm:text-sm flex items-center gap-1.5 border-2 border-white shadow-[0_3px_0_#d97706] active:translate-y-[2px] transition-all cursor-pointer"
+                title="Đổi sang Đàn Chim Ghép Vần"
+              >
+                <span>🐦</span>
+                <span className="hidden md:inline">Đàn chim</span>
               </button>
             )}
           </div>
@@ -1602,6 +1619,20 @@ export function PhonicsBlendingLab({
                   <RotateCcw className="w-4 h-4" />
                   <span>Luyện tập lại</span>
                 </button>
+
+                {onSwitchToBirds && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playPopSound();
+                      onSwitchToBirds();
+                    }}
+                    className="px-5 py-2.5 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-900 border-2 border-amber-300 font-extrabold text-sm transition-all cursor-pointer flex items-center gap-1.5"
+                  >
+                    <span>🐦</span>
+                    <span>Thử Đàn Chim</span>
+                  </button>
+                )}
 
                 {onClose && (
                   <button

@@ -29,6 +29,27 @@ import { PhonicsFlashcardsStation } from './phonics/PhonicsFlashcardsStation';
 import { PhonicsDecodableStoryStation } from './phonics/PhonicsDecodableStoryStation';
 import { playPopSound } from './phonics/PhonicsAudioEffects';
 
+const PhonicsGameHub = dynamic(
+  () => import('./phonics/PhonicsGameHub').then((m) => m.PhonicsGameHub),
+  { ssr: false }
+);
+
+const PhonicsBirdsBlendingGame = dynamic(
+  () =>
+    import('./phonics/PhonicsBirdsBlendingGame').then(
+      (m) => m.PhonicsBirdsBlendingGame
+    ),
+  { ssr: false }
+);
+
+const PhonicsHammerSmashGame = dynamic(
+  () =>
+    import('./phonics/PhonicsHammerSmashGame').then(
+      (m) => m.PhonicsHammerSmashGame
+    ),
+  { ssr: false }
+);
+
 const PhonicsReflexGame = dynamic(
   () => import('./phonics/PhonicsReflexGame').then((m) => m.PhonicsReflexGame),
   { ssr: false }
@@ -36,6 +57,11 @@ const PhonicsReflexGame = dynamic(
 
 const PhonicsMonsterGame = dynamic(
   () => import('./phonics/PhonicsMonsterGame').then((m) => m.PhonicsMonsterGame),
+  { ssr: false }
+);
+
+const PhonicsCarTracingGame = dynamic(
+  () => import('./phonics/PhonicsCarTracingGame').then((m) => m.PhonicsCarTracingGame),
   { ssr: false }
 );
 import { ShineBorder } from '@/components/ui/shine-border';
@@ -74,7 +100,7 @@ const PHONICS_STATIONS: PhonicsStationDef[] = [
     order: 1,
     badge: '🚩 Trạm 1: Khởi Hành',
     title: 'Máy Ghép Vần',
-    subtitle: '7 từ ghép vần sinh động',
+    subtitle: '3 trò chơi: Đàn chim, Búa đập đá & Bong bóng',
     time: '10p',
     xp: 15,
     iconBg: 'from-rose-500 to-pink-500',
@@ -109,8 +135,8 @@ const PHONICS_STATIONS: PhonicsStationDef[] = [
     key: 'game',
     order: 3,
     badge: '🎮 Trạm 3: Luyện Tập',
-    title: 'Trò Chơi Phản Xạ',
-    subtitle: 'Quái vật ăn từ & Bong bóng',
+    title: 'Khu Vui Chơi Phonics',
+    subtitle: '3 trò chơi: Quái vật, Đua xe & Bong bóng',
     time: '10p',
     xp: 20,
     iconBg: 'from-amber-400 to-orange-500',
@@ -429,7 +455,8 @@ export function Phonics45DaysMap({
   const trailScrollRef = useRef<HTMLDivElement | null>(null);
   const [openDay, setOpenDay] = useState<(typeof PHONICS_45_DAY_OVERVIEW)[0] | null>(null);
   const [activeStation, setActiveStation] = useState<PhonicsStationKey | null>(null);
-  const [station3Mode, setStation3Mode] = useState<'monster' | 'bubbles'>('monster');
+  const [station1Mode, setStation1Mode] = useState<'hub' | 'birds' | 'hammer' | 'blending'>('hub');
+  const [station3Mode, setStation3Mode] = useState<'hub' | 'monster' | 'car' | 'bubbles'>('hub');
   const [completedStations, setCompletedStations] = useState<
     Record<string, PhonicsCompletedStationRecord>
   >(initialCompletedStations);
@@ -1255,6 +1282,8 @@ export function Phonics45DaysMap({
                         <div
                           key={st.key}
                           onClick={() => {
+                            if (st.key === 'blending') setStation1Mode('hub');
+                            if (st.key === 'game') setStation3Mode('hub');
                             setActiveStation(st.key);
                             playPopSound();
                           }}
@@ -1322,44 +1351,6 @@ export function Phonics45DaysMap({
                                 </p>
                               </div>
                             </div>
-
-                            {st.key === 'game' && (
-                              <div
-                                onClick={(e) => e.stopPropagation()}
-                                className="relative z-10 inline-flex items-center gap-1 p-1 mb-3 rounded-xl bg-amber-100/80 dark:bg-slate-900/70 border border-amber-200 dark:border-slate-700"
-                              >
-                                <button
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setStation3Mode('monster');
-                                    playPopSound();
-                                  }}
-                                  className={`px-2.5 py-1 rounded-lg text-[11px] font-black transition-all cursor-pointer ${
-                                    station3Mode === 'monster'
-                                      ? 'bg-emerald-500 text-white shadow-xs'
-                                      : 'text-amber-800 dark:text-slate-300 hover:bg-white/60'
-                                  }`}
-                                >
-                                  👾 Quái vật
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setStation3Mode('bubbles');
-                                    playPopSound();
-                                  }}
-                                  className={`px-2.5 py-1 rounded-lg text-[11px] font-black transition-all cursor-pointer ${
-                                    station3Mode === 'bubbles'
-                                      ? 'bg-sky-500 text-white shadow-xs'
-                                      : 'text-amber-800 dark:text-slate-300 hover:bg-white/60'
-                                  }`}
-                                >
-                                  🫧 Bong bóng
-                                </button>
-                              </div>
-                            )}
                           </div>
 
                           {/* Bottom Row: XP Pill + Uiverse 3D Pushable CTA Button */}
@@ -1372,6 +1363,8 @@ export function Phonics45DaysMap({
                               type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
+                                if (st.key === 'blending') setStation1Mode('hub');
+                                if (st.key === 'game') setStation3Mode('hub');
                                 setActiveStation(st.key);
                                 playPopSound();
                               }}
@@ -1438,6 +1431,70 @@ export function Phonics45DaysMap({
           const activeDayData = getPhonicsDayDataByNumber(openDay.day);
 
           if (activeStation === 'blending') {
+            if (station1Mode === 'hub') {
+              return (
+                <PhonicsGameHub
+                  key={`d${openDay.day}-blending-hub`}
+                  variant="blending"
+                  dayData={activeDayData}
+                  onSelectMode={(mode) => {
+                    if (mode === 'birds') {
+                      setStation1Mode('birds');
+                    } else if (mode === 'hammer') {
+                      setStation1Mode('hammer');
+                    } else {
+                      setStation1Mode('blending');
+                    }
+                  }}
+                  onClose={() => {
+                    setActiveStation(null);
+                    playPopSound();
+                  }}
+                />
+              );
+            }
+
+            if (station1Mode === 'hammer') {
+              return (
+                <PhonicsHammerSmashGame
+                  key={`d${openDay.day}-hammer`}
+                  dayData={activeDayData}
+                  onClose={() => {
+                    setActiveStation(null);
+                    playPopSound();
+                  }}
+                  onComplete={() => {
+                    markStationCompleted(openDay.day, 'blending', 100);
+                  }}
+                  isAlreadyCompleted={Boolean(
+                    completedStations[`d${openDay.day}-blending`]
+                  )}
+                  onSwitchToBirds={() => setStation1Mode('birds')}
+                  onSwitchToBubbles={() => setStation1Mode('blending')}
+                />
+              );
+            }
+
+            if (station1Mode === 'birds') {
+              return (
+                <PhonicsBirdsBlendingGame
+                  key={`d${openDay.day}-birds`}
+                  dayData={activeDayData}
+                  onClose={() => {
+                    setActiveStation(null);
+                    playPopSound();
+                  }}
+                  onComplete={() => {
+                    markStationCompleted(openDay.day, 'blending', 100);
+                  }}
+                  isAlreadyCompleted={Boolean(
+                    completedStations[`d${openDay.day}-blending`]
+                  )}
+                  onSwitchToBubbles={() => setStation1Mode('blending')}
+                />
+              );
+            }
+
             return (
               <PhonicsBlendingLab
                 key={`d${openDay.day}-blending`}
@@ -1452,6 +1509,7 @@ export function Phonics45DaysMap({
                 isAlreadyCompleted={Boolean(
                   completedStations[`d${openDay.day}-blending`]
                 )}
+                onSwitchToBirds={() => setStation1Mode('birds')}
               />
             );
           }
@@ -1476,6 +1534,49 @@ export function Phonics45DaysMap({
           }
 
           if (activeStation === 'game') {
+            if (station3Mode === 'hub') {
+              return (
+                <PhonicsGameHub
+                  key={`d${openDay.day}-hub`}
+                  dayData={activeDayData}
+                  onSelectMode={(mode) => {
+                    if (mode === 'car') {
+                      setStation3Mode('car');
+                    } else if (mode === 'bubbles') {
+                      setStation3Mode('bubbles');
+                    } else {
+                      setStation3Mode('monster');
+                    }
+                  }}
+                  onClose={() => {
+                    setActiveStation(null);
+                    playPopSound();
+                  }}
+                />
+              );
+            }
+
+            if (station3Mode === 'car') {
+              return (
+                <PhonicsCarTracingGame
+                  key={`d${openDay.day}-car`}
+                  dayData={activeDayData}
+                  onClose={() => {
+                    setActiveStation(null);
+                    playPopSound();
+                  }}
+                  onComplete={(score) => {
+                    markStationCompleted(openDay.day, 'game', score);
+                  }}
+                  isAlreadyCompleted={Boolean(
+                    completedStations[`d${openDay.day}-game`]
+                  )}
+                  onSwitchToMonster={() => setStation3Mode('monster')}
+                  onSwitchToBubbles={() => setStation3Mode('bubbles')}
+                />
+              );
+            }
+
             if (station3Mode === 'monster') {
               return (
                 <PhonicsMonsterGame

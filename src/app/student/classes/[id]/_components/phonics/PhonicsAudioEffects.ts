@@ -136,6 +136,123 @@ export function playToyBounceSound() {
   osc.stop(now + 0.12);
 }
 
+/**
+ * Cheerful gentle toy-car "vroom-beep!" synth when the racing car launches
+ */
+export function playToyCarDriveSound() {
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+
+  // Soft engine rev glide
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'sawtooth';
+  osc.frequency.setValueAtTime(110, now);
+  osc.frequency.exponentialRampToValueAtTime(215, now + 0.22);
+  osc.frequency.exponentialRampToValueAtTime(165, now + 0.36);
+
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(520, now);
+
+  gain.gain.setValueAtTime(0.001, now);
+  gain.gain.linearRampToValueAtTime(0.14, now + 0.05);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+
+  osc.connect(filter);
+  filter.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.37);
+
+  // Cute toy horn double chirp
+  [0.04, 0.15].forEach((offset) => {
+    const hOsc = ctx.createOscillator();
+    const hGain = ctx.createGain();
+    hOsc.type = 'triangle';
+    hOsc.frequency.setValueAtTime(660, now + offset);
+    hGain.gain.setValueAtTime(0.16, now + offset);
+    hGain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.08);
+    hOsc.connect(hGain);
+    hGain.connect(ctx.destination);
+    hOsc.start(now + offset);
+    hOsc.stop(now + offset + 0.085);
+  });
+}
+
+/**
+ * Crisp wooden mallet "tok!" impact on stone for Tap 1 & Tap 2
+ */
+export function playRockTapSound(stage = 1) {
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+
+  // Pitch rises subtly as cracks intensify!
+  const baseFreq = stage >= 2 ? 420 : 340;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(baseFreq, now);
+  osc.frequency.exponentialRampToValueAtTime(115, now + 0.085);
+
+  gain.gain.setValueAtTime(0.45, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.095);
+}
+
+/**
+ * Crunchy satisfying rock crumble + cheerful chime for final SMASH!
+ */
+export function playRockSmashSound() {
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+
+  // Filtered noise burst for stone shattering crunch
+  const bufferSize = Math.floor(ctx.sampleRate * 0.22);
+  const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < bufferSize; i++) {
+    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.32));
+  }
+
+  const noise = ctx.createBufferSource();
+  noise.buffer = buffer;
+
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.frequency.setValueAtTime(950, now);
+  filter.Q.setValueAtTime(0.9, now);
+
+  const nGain = ctx.createGain();
+  nGain.gain.setValueAtTime(0.5, now);
+  nGain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
+
+  noise.connect(filter);
+  filter.connect(nGain);
+  nGain.connect(ctx.destination);
+  noise.start(now);
+
+  // Low stone thud + sparkle chime
+  const sub = ctx.createOscillator();
+  const subGain = ctx.createGain();
+  sub.type = 'sine';
+  sub.frequency.setValueAtTime(170, now);
+  sub.frequency.exponentialRampToValueAtTime(55, now + 0.16);
+  subGain.gain.setValueAtTime(0.45, now);
+  subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+  sub.connect(subGain);
+  subGain.connect(ctx.destination);
+  sub.start(now);
+  sub.stop(now + 0.18);
+}
+
 export function playCorrectSound() {
   const ctx = getAudioContext();
   if (!ctx) return;
