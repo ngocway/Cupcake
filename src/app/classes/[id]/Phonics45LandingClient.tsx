@@ -491,9 +491,9 @@ export function Phonics45LandingClient({ classData }: Props) {
               <TiltedCard
                 imageSrc={classData.thumbnail}
                 altText={content.title}
-                containerHeight="215px"
+                containerHeight="250px"
                 containerWidth="100%"
-                imageHeight="215px"
+                imageHeight="250px"
                 imageWidth="100%"
                 rotateAmplitude={8}
                 scaleOnHover={1.03}

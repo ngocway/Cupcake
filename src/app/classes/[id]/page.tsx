@@ -82,7 +82,7 @@ export async function generateMetadata({
     const title = 'Bé Giỏi Phonics 45 Ngày: Làm Chủ Đánh Vần Tiếng Anh (45-Day Phonics Master) | Dolcake';
     const description = 'Hành trình 45 ngày làm chủ 45 họ vần CVC cốt lõi tiếng Anh cho bé Mầm non & Lớp 1. Máy ghép vần tương tác, thẻ từ hoạt hình, game phản xạ và truyện đọc decodable.';
     const url = 'https://dolcake.com/classes/phonics-45-days';
-    const imageUrl = 'https://dolcake.com/assests/Classes/thumbnails/class-thumb-vocab-45-days.png';
+    const imageUrl = 'https://dolcake.com/phonics/class-thumb-phonics-45.jpg';
 
     return {
       title: {
@@ -176,6 +176,53 @@ export async function generateMetadata({
     };
   }
 
+  if (resolvedId === 'global-success-primary') {
+    const title = 'Tiếng Anh Global Success Tiểu Học (Lớp 1–5): Hành Trình Đảo 3D | Dolcake';
+    const description = 'Lớp học đảo bay 3D miễn phí bám sát 100% SGK Tiếng Anh Global Success Lớp 1–5 (92 Units): Từ vựng, Hội thoại, Ngữ pháp có loa chuẩn, Game vui & Kiểm tra tổng hợp.';
+    const url = 'https://dolcake.com/classes/global-success-primary';
+    const imageUrl = 'https://dolcake.com/global-success/class-thumb-global-success-primary.jpg';
+
+    return {
+      title: {
+        absolute: title,
+      },
+      description,
+      keywords: [
+        'tiếng anh global success',
+        'global success lớp 1 2 3 4 5',
+        'tiếng anh tiểu học global success',
+        'học tiếng anh lớp 1 đến lớp 5',
+        'từ vựng global success',
+        'ngữ pháp global success',
+        'dolcake global success',
+      ],
+      alternates: {
+        canonical: url,
+      },
+      openGraph: {
+        title: 'Tiếng Anh Global Success Tiểu Học (Lớp 1–5) | Dolcake',
+        description,
+        url,
+        siteName: 'Dolcake',
+        images: [
+          {
+            url: imageUrl,
+            width: 1200,
+            height: 675,
+            alt: 'Global Success Grade 1–5 - Dolcake',
+          },
+        ],
+        type: 'website',
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title,
+        description,
+        images: [imageUrl],
+      },
+    };
+  }
+
   if (classData) {
     const slug = getClassSlug(resolvedId);
     const url = `https://dolcake.com/classes/${slug}`;
@@ -236,9 +283,12 @@ export default async function ClassDetailPage({
         const liveStudentsVi = `${Math.max(dbClass._count?.enrollments || 0, 12)}+ học viên`;
         const liveStudentsEn = `${Math.max(dbClass._count?.enrollments || 0, 12)}+ students`;
         const liveLessons = dbClass._count?.assignments || classData.lessonsCount;
+        const useStaticOverride =
+          (resolvedId === 'global-success-primary' || resolvedId === 'phonics-45-days') &&
+          (!dbClass.thumbnail || dbClass.thumbnail.includes('class-thumb-vocab-45-days'));
         classData = {
           ...classData,
-          thumbnail: dbClass.thumbnail || classData.thumbnail,
+          thumbnail: useStaticOverride ? classData.thumbnail : (dbClass.thumbnail || classData.thumbnail),
           studentsCount: liveStudentsVi,
           lessonsCount: liveLessons,
           vi: {
@@ -736,6 +786,7 @@ export default async function ClassDetailPage({
             <GlobalSuccessPrimaryLandingClient
               isLoggedIn={Boolean(session?.user?.id)}
               currentGrade={dbGrade ?? validCookieGrade}
+              thumbnailUrl={classData.thumbnail}
             />
           );
         })()

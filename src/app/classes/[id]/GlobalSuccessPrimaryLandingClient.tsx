@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
@@ -12,12 +13,15 @@ import {
   ClipboardCheck,
   Layers,
   Loader2,
+  Sparkles,
+  Volume2,
 } from 'lucide-react';
 import { LoginModal } from '@/components/LoginButton';
 
 interface Props {
   isLoggedIn: boolean;
   currentGrade: number | null;
+  thumbnailUrl?: string;
 }
 
 const STORAGE_LANG_KEY = 'dolcake_class_detail_lang';
@@ -116,7 +120,12 @@ const GRADE_CARDS: GradeCardInfo[] = [
   },
 ];
 
-export function GlobalSuccessPrimaryLandingClient({ isLoggedIn, currentGrade }: Props) {
+export function GlobalSuccessPrimaryLandingClient({
+  isLoggedIn,
+  currentGrade,
+  thumbnailUrl,
+}: Props) {
+  const heroThumb = thumbnailUrl || '/global-success/class-thumb-global-success-primary.jpg';
   const router = useRouter();
   const [lang, setLang] = useState<'vi' | 'en'>('vi');
   const [joiningGrade, setJoiningGrade] = useState<number | null>(null);
@@ -214,13 +223,62 @@ export function GlobalSuccessPrimaryLandingClient({ isLoggedIn, currentGrade }: 
         </div>
       </header>
 
-      {/* Main Content — 5 Grade Cards */}
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8 space-y-6 sm:space-y-8">
-        <div className="text-center max-w-2xl mx-auto">
-          <h2 className="font-headline font-black text-2xl sm:text-4xl text-slate-900 leading-tight">
-            {isVi ? 'Chọn Lớp Global Success Của Bé 🎒' : 'Choose Your Global Success Grade 🎒'}
-          </h2>
-        </div>
+      {/* Main Content — Hero Showcase + 5 Grade Cards */}
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7 space-y-6 sm:space-y-8">
+        {/* Hero Banner with 16:9 Course Thumbnail */}
+        <section className="rounded-[28px] bg-white/90 backdrop-blur-md border border-sky-200/80 shadow-sm p-4 sm:p-6 lg:p-7">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-center">
+            {/* Left Intro */}
+            <div className="lg:col-span-7 space-y-3 sm:space-y-4 text-center lg:text-left">
+              <div className="inline-flex flex-wrap items-center justify-center lg:justify-start gap-2">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-100 text-sky-800 border border-sky-200 text-xs font-black">
+                  <Sparkles className="w-3.5 h-3.5 text-sky-600" />
+                  {isVi ? 'SGK Kết Nối Tri Thức • Lớp 1–5' : 'Official Textbook • Grades 1–5'}
+                </span>
+                <span className="px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-black">
+                  🔥 {isVi ? 'Miễn phí 100%' : '100% Free'}
+                </span>
+              </div>
+
+              <h2 className="font-headline font-black text-2xl sm:text-4xl text-slate-900 leading-tight">
+                {isVi ? 'Chọn Lớp Global Success Của Bé 🎒' : 'Choose Your Global Success Grade 🎒'}
+              </h2>
+
+              <p className="text-sm sm:text-base font-medium text-slate-600 max-w-2xl mx-auto lg:mx-0">
+                {isVi
+                  ? '92 đảo Unit bám sát 100% SGK Tiếng Anh Tiểu học: Từ vựng, Hội thoại, Ngữ pháp có loa bản xứ & Game tương tác.'
+                  : '92 interactive Unit islands aligned 100% with Primary Global Success: Vocab, Conversations, Native Audio Grammar & Games.'}
+              </p>
+
+              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 pt-0.5">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-extrabold text-slate-700">
+                  🏝️ 92 Units
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-extrabold text-slate-700">
+                  🎮 {isVi ? '5 trạm / Unit' : '5 stations / Unit'}
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-extrabold text-slate-700">
+                  <Volume2 className="w-3.5 h-3.5 text-indigo-600" />
+                  {isVi ? 'Phát âm chuẩn' : 'Native Audio'}
+                </span>
+              </div>
+            </div>
+
+            {/* Right 16:9 Thumbnail Card */}
+            <div className="lg:col-span-5">
+              <div className="relative aspect-video w-full rounded-[22px] overflow-hidden border-[3px] border-sky-200 shadow-md shadow-sky-200/50 bg-sky-100">
+                <Image
+                  src={heroThumb}
+                  alt={isVi ? 'Global Success Lớp 1–5' : 'Global Success Grades 1–5'}
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 440px"
+                  className="object-cover"
+                  priority
+                />
+              </div>
+            </div>
+          </div>
+        </section>
 
         {/* 5-Card Grid (3 top + 2 bottom centered on desktop) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-5">

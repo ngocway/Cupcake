@@ -1670,7 +1670,7 @@ export const PUBLIC_CLASSES_DATA: Record<string, PublicClassDetail> = {
 
   'global-success-primary': {
     id: 'global-success-primary',
-    thumbnail: 'https://media.dolcake.com/assests/Classes/thumbnails/class-thumb-vocab-45-days.png',
+    thumbnail: '/global-success/class-thumb-global-success-primary.jpg',
     subjectBadgeClass: 'bg-[#e0f2fe] text-[#0369a1] border-[#bae6fd]',
     audienceBadgeClass: 'bg-[#fef3c7] text-[#92400e] border-[#fde68a]',
     typeBadgeClass: 'bg-[#dcfce7] text-[#15803d] border-[#86efac]',
@@ -1925,7 +1925,7 @@ export const PUBLIC_CLASSES_DATA: Record<string, PublicClassDetail> = {
 
   'phonics-45-days': {
     id: 'phonics-45-days',
-    thumbnail: 'https://media.dolcake.com/assests/Classes/thumbnails/class-thumb-vocab-45-days.png',
+    thumbnail: '/phonics/class-thumb-phonics-45.jpg',
     subjectBadgeClass: 'bg-[#ffedd5] text-[#7c2d12] border-[#fdba74]',
     audienceBadgeClass: 'bg-[#fef3c7] text-[#92400e] border-[#fde68a]',
     typeBadgeClass: 'bg-[#fee2e2] text-[#991b1b] border-[#fca5a5]',

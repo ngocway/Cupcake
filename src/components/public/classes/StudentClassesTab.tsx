@@ -83,7 +83,7 @@ const PUBLIC_CLASSES: PublicClassItem[] = [
     audienceBadgeClass: 'bg-[#fef3c7]/95 text-[#92400e] border-[#fde68a]/70',
     typeBadge: '🔥 Free',
     typeBadgeClass: 'bg-[#fee2e2]/95 text-[#991b1b] border-[#fca5a5]/70',
-    thumbnail: 'https://media.dolcake.com/assests/Classes/thumbnails/class-thumb-vocab-45-days.png',
+    thumbnail: '/phonics/class-thumb-phonics-45.jpg',
     joinCode: 'PHONICS45',
     teacher: {
       name: 'Ms. Anna Pham',
@@ -104,7 +104,7 @@ const PUBLIC_CLASSES: PublicClassItem[] = [
     audienceBadgeClass: 'bg-[#fef3c7]/95 text-[#92400e] border-[#fde68a]/70',
     typeBadge: '🔥 Free',
     typeBadgeClass: 'bg-[#fef9c3]/95 text-[#78350f] border-[#fde047]/70',
-    thumbnail: 'https://media.dolcake.com/assests/Classes/thumbnails/class-thumb-vocab-45-days.png',
+    thumbnail: '/global-success/class-thumb-global-success-primary.jpg',
     joinCode: 'GLOBAL15',
     teacher: {
       name: 'Ms. Jessica Nguyen',
@@ -301,8 +301,14 @@ function EnrolledClassRowCard({
   const targetClassId = item.class.id || item.id;
   const classUrl = `/student/classes/${targetClassId}`;
 
+  const isStaleSharedThumb =
+    (matched.id === 'global-success-primary' || matched.id === 'phonics-45-days') &&
+    Boolean(item.class.thumbnail?.includes('class-thumb-vocab-45-days'));
+
   const resolvedThumbnail =
-    item.class.thumbnail && item.class.thumbnail !== 'https://media.dolcake.com/assests/Classes/thumbnails/class-thumb-neutral-default.jpg'
+    item.class.thumbnail &&
+    item.class.thumbnail !== 'https://media.dolcake.com/assests/Classes/thumbnails/class-thumb-neutral-default.jpg' &&
+    !isStaleSharedThumb
       ? item.class.thumbnail
       : matched.thumbnail || item.class.thumbnail || 'https://media.dolcake.com/assests/Classes/thumbnails/class-thumb-neutral-default.jpg';
 
@@ -310,12 +316,8 @@ function EnrolledClassRowCard({
   const [thumbSrc, setThumbSrc] = useState(resolvedThumbnail);
 
   useEffect(() => {
-    const nextThumb =
-      item.class.thumbnail && item.class.thumbnail !== 'https://media.dolcake.com/assests/Classes/thumbnails/class-thumb-neutral-default.jpg'
-        ? item.class.thumbnail
-        : matched.thumbnail || item.class.thumbnail || 'https://media.dolcake.com/assests/Classes/thumbnails/class-thumb-neutral-default.jpg';
-    setThumbSrc(nextThumb);
-  }, [item.class.thumbnail, matched.thumbnail]);
+    setThumbSrc(resolvedThumbnail);
+  }, [resolvedThumbnail]);
 
   return (
     <div
@@ -327,7 +329,7 @@ function EnrolledClassRowCard({
       <Link
         href={classUrl}
         onClick={() => onEnter(targetClassId)}
-        className="relative w-full md:w-36 lg:w-44 h-44 sm:h-48 md:h-24 lg:h-28 rounded-lg sm:rounded-[12px] overflow-hidden shrink-0 bg-slate-100 dark:bg-slate-900 border border-slate-200/60 dark:border-slate-700/60 block cursor-pointer"
+        className="relative w-full md:w-40 lg:w-48 aspect-video rounded-lg sm:rounded-[12px] overflow-hidden shrink-0 bg-slate-100 dark:bg-slate-900 border border-slate-200/60 dark:border-slate-700/60 block cursor-pointer"
       >
         <Image
           src={thumbSrc}
@@ -518,7 +520,7 @@ function PublicClassCard({ cls, isLoggedIn, priority, onPreview }: PublicClassCa
         href={classUrl}
         prefetch={true}
         onClick={handleNavigate}
-        className="relative w-full aspect-[16/10] overflow-hidden rounded-t-[28px] sm:rounded-t-[32px] bg-slate-100 dark:bg-slate-900 block cursor-pointer group/thumb"
+        className="relative w-full aspect-video overflow-hidden rounded-t-[28px] sm:rounded-t-[32px] bg-slate-100 dark:bg-slate-900 block cursor-pointer group/thumb"
       >
         <Image
           src={cls.thumbnail}
