@@ -41,6 +41,8 @@ export interface PhonicsReflexGameProps {
   isAlreadyCompleted?: boolean;
   onClose?: () => void;
   onSwitchToMonster?: () => void;
+  isVi?: boolean;
+  hideTopNav?: boolean;
 }
 
 interface RoundData {
@@ -145,6 +147,8 @@ export function PhonicsReflexGame({
   onComplete,
   onClose,
   onSwitchToMonster,
+  isVi = true,
+  hideTopNav = false,
 }: PhonicsReflexGameProps) {
   const words = dayData.words;
   const TOTAL_ROUNDS = Math.max(words.length, Math.min(5, words.length * 2));
@@ -349,19 +353,19 @@ export function PhonicsReflexGame({
       <header className="relative z-30 w-full px-2.5 py-2 sm:px-6 sm:py-3.5 flex items-center justify-between gap-1.5 sm:gap-2 bg-transparent flex-shrink-0">
         {/* Left: Back to Map + Mode Switch */}
         <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
-          {onClose && (
+          {!hideTopNav && onClose && (
             <button
               type="button"
               onClick={onClose}
               className="px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-2xl bg-white/95 hover:bg-white text-slate-700 font-bold text-xs sm:text-sm flex items-center gap-1 sm:gap-1.5 border-2 border-sky-100 shadow-[0_3px_0_#bae6fd,0_6px_14px_rgba(14,165,233,0.12)] active:translate-y-[2px] active:shadow-[0_1px_0_#bae6fd] transition-all cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4 text-sky-600" />
-              <span className="hidden sm:inline">Quay lại Bản đồ</span>
-              <span className="sm:hidden">Bản đồ</span>
+              <span className="hidden sm:inline">{isVi ? 'Quay lại Bản đồ' : 'Back to Games'}</span>
+              <span className="sm:hidden">{isVi ? 'Bản đồ' : 'Back'}</span>
             </button>
           )}
 
-          {onSwitchToMonster && !isGameOver && (
+          {!hideTopNav && onSwitchToMonster && !isGameOver && (
             <button
               type="button"
               onClick={() => {
@@ -369,10 +373,10 @@ export function PhonicsReflexGame({
                 onSwitchToMonster();
               }}
               className="px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs sm:text-sm flex items-center gap-1.5 border-2 border-white shadow-[0_3px_0_#047857] transition-all cursor-pointer"
-              title="Đổi sang game Quái vật ăn từ vựng"
+              title={isVi ? 'Đổi sang game Quái vật ăn từ vựng' : 'Switch to Hungry Momo'}
             >
               <span>👾</span>
-              <span className="hidden md:inline">Quái vật</span>
+              <span className="hidden md:inline">{isVi ? 'Quái vật' : 'Momo'}</span>
             </button>
           )}
         </div>
@@ -703,20 +707,32 @@ export function PhonicsReflexGame({
             </div>
 
             <h3 className="text-2xl sm:text-3xl font-black text-slate-900 mb-2">
-              Phản Xạ Bong Bóng Siêu Đỉnh!
+              {isVi ? 'Phản Xạ Bong Bóng Siêu Đỉnh!' : 'Lightning Phonics Master!'}
             </h3>
             <p className="text-sm sm:text-base text-slate-600 max-w-md mb-5 font-sans">
-              Bé đã nghe và đập trúng trọn vẹn cả{' '}
-              <strong>
-                {TOTAL_ROUNDS}/{TOTAL_ROUNDS} bong bóng ({dayData.title})
-              </strong>{' '}
-              với tổng số điểm <strong>{score} pts</strong>!
+              {isVi ? (
+                <>
+                  Bé đã nghe và đập trúng trọn vẹn cả{' '}
+                  <strong>
+                    {TOTAL_ROUNDS}/{TOTAL_ROUNDS} bong bóng ({dayData.title})
+                  </strong>{' '}
+                  với tổng số điểm <strong>{score} pts</strong>!
+                </>
+              ) : (
+                <>
+                  You popped all{' '}
+                  <strong>
+                    {TOTAL_ROUNDS}/{TOTAL_ROUNDS} targets ({dayData.title})
+                  </strong>{' '}
+                  with <strong>{score} pts</strong>!
+                </>
+              )}
             </p>
 
             <div className="flex items-center gap-2.5 bg-amber-50 px-5 py-2.5 rounded-2xl border-2 border-amber-200 mb-6">
               <Star className="w-6 h-6 fill-amber-400 text-amber-500" />
               <span className="font-black text-amber-700 text-lg">
-                +20 XP &amp; Hoàn Thành Trạm 3
+                {isVi ? '+20 XP & Hoàn Thành Trạm 3' : 'Lightning Fast! +1 Star'}
               </span>
             </div>
 
@@ -727,7 +743,7 @@ export function PhonicsReflexGame({
                 className="px-5 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition-all cursor-pointer flex items-center gap-1.5"
               >
                 <RotateCcw className="w-4 h-4" />
-                <span>Chơi ván mới</span>
+                <span>{isVi ? 'Chơi ván mới' : 'Play Again'}</span>
               </button>
 
               {onSwitchToMonster && (
@@ -740,7 +756,7 @@ export function PhonicsReflexGame({
                   className="px-5 py-2.5 rounded-full bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border-2 border-emerald-200 font-extrabold text-sm transition-all cursor-pointer flex items-center gap-1.5"
                 >
                   <span>👾</span>
-                  <span>Thử Quái Vật</span>
+                  <span>{isVi ? 'Thử Quái Vật' : 'Try Momo'}</span>
                 </button>
               )}
 
@@ -753,7 +769,7 @@ export function PhonicsReflexGame({
                   >
                     <span className="pointer-events-none absolute inset-0 translate-y-[4px] rounded-full bg-[#0369a1]" />
                     <span className="relative px-6 py-2.5 rounded-full bg-gradient-to-b from-[#38bdf8] via-[#0ea5e9] to-[#0284c7] border-2 border-[#bae6fd] text-white font-black text-sm shadow-[inset_0_2px_2px_rgba(255,255,255,0.55)] transition-transform duration-100 -translate-y-[1px] group-hover/done:-translate-y-[2px] group-active/done:translate-y-[3px]">
-                      Trở về Bản đồ ➔
+                      {isVi ? 'Trở về Bản đồ ➔' : 'Back to Games ➔'}
                     </span>
                   </button>
                 </CoolMode>

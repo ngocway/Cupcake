@@ -1,6 +1,7 @@
 import { MetadataRoute } from "next";
 import prisma from "@/lib/prisma";
 import { GRAMMAR_TOPICS } from "@/lib/grammar-taxonomy";
+import { PHONICS_GAME_SEO_LIST, PHONICS_PACK_SEO_ENTRIES } from "@/lib/phonics-seo";
 
 export const revalidate = 3600; // Cache and refresh sitemap every 1 hour
 
@@ -146,13 +147,33 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ? allDates.reduce((a, b) => (a > b ? a : b))
     : new Date("2026-07-20");
 
+  const phonicsGameUrls: MetadataRoute.Sitemap = PHONICS_GAME_SEO_LIST.map((game) => ({
+    url: `https://dolcake.com/phonics/${game.slug}`,
+    lastModified: latestUpdate,
+    changeFrequency: "weekly",
+    priority: 0.9,
+  }));
+
+  const phonicsSoundUrls: MetadataRoute.Sitemap = PHONICS_GAME_SEO_LIST.flatMap((game) =>
+    PHONICS_PACK_SEO_ENTRIES.map((entry) => ({
+      url: `https://dolcake.com/phonics/${game.slug}/${entry.slug}`,
+      lastModified: latestUpdate,
+      changeFrequency: "monthly" as const,
+      priority: 0.75,
+    }))
+  );
+
   return [
     { url: "https://dolcake.com", lastModified: latestUpdate, changeFrequency: "daily", priority: 1 },
+    { url: "https://dolcake.com/phonics", lastModified: latestUpdate, changeFrequency: "weekly", priority: 0.95 },
     { url: "https://dolcake.com/teacher", lastModified: latestUpdate, changeFrequency: "weekly", priority: 0.9 },
+    { url: "https://dolcake.com/classes/phonics-45-days", lastModified: latestUpdate, changeFrequency: "weekly", priority: 0.9 },
     { url: "https://dolcake.com/classes/master-english-grammar-45-days", lastModified: latestUpdate, changeFrequency: "weekly", priority: 0.9 },
     { url: "https://dolcake.com/classes/tiny-vocab-45-days", lastModified: latestUpdate, changeFrequency: "weekly", priority: 0.9 },
     { url: "https://dolcake.com/guides/global-success", lastModified: latestUpdate, changeFrequency: "monthly", priority: 0.8 },
     { url: "https://dolcake.com/flashcards", lastModified: latestUpdate, changeFrequency: "weekly", priority: 0.7 },
+    ...phonicsGameUrls,
+    ...phonicsSoundUrls,
     ...grammarUrls,
     ...exerciseUrls,
     ...lessonUrls,

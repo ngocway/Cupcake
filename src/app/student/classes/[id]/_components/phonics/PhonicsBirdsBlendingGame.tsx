@@ -60,6 +60,7 @@ export interface PhonicsBirdsBlendingGameProps {
   embedded?: boolean;
   waitForFirstClick?: boolean;
   isVi?: boolean;
+  hideTopNav?: boolean;
   demoPresets?: PhonicsBirdsDemoPreset[];
   fullCourseHref?: string;
 }
@@ -205,6 +206,7 @@ export function PhonicsBirdsBlendingGame({
   embedded = false,
   waitForFirstClick = false,
   isVi = true,
+  hideTopNav = false,
   demoPresets,
   fullCourseHref,
 }: PhonicsBirdsBlendingGameProps) {
@@ -582,7 +584,7 @@ export function PhonicsBirdsBlendingGame({
             </button>
           )}
 
-          {onClose && (
+          {!hideTopNav && onClose && (
             <button
               type="button"
               onClick={() => {
@@ -592,11 +594,11 @@ export function PhonicsBirdsBlendingGame({
               className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/90 hover:bg-white text-sky-900 font-fredoka font-bold text-xs sm:text-sm shadow-sm border border-white transition-all cursor-pointer active:scale-95"
             >
               <ArrowLeft className="w-4 h-4" />
-              <span>Bản đồ</span>
+              <span>{isVi ? 'Bản đồ' : 'Back'}</span>
             </button>
           )}
 
-          {onSwitchToBubbles && (
+          {!hideTopNav && onSwitchToBubbles && (
             <button
               type="button"
               onClick={() => {
@@ -605,10 +607,10 @@ export function PhonicsBirdsBlendingGame({
                 onSwitchToBubbles();
               }}
               className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/25 hover:bg-white/40 text-white font-fredoka font-bold text-xs sm:text-sm border border-white/50 backdrop-blur-sm transition-all cursor-pointer"
-              title="Đổi sang Máy ghép vần bong bóng"
+              title={isVi ? 'Đổi sang Máy ghép vần bong bóng' : 'Switch to Sound Bubbles'}
             >
               <span>🫧</span>
-              <span>Máy ghép vần</span>
+              <span>{isVi ? 'Máy ghép vần' : 'Bubbles'}</span>
             </button>
           )}
 
@@ -994,7 +996,9 @@ export function PhonicsBirdsBlendingGame({
                             ? isVi
                               ? 'Hoàn thành 5 từ! 🏆'
                               : 'All 5 Done! 🏆'
-                            : 'Nhận thưởng +15 XP 🏆'
+                            : isVi
+                              ? 'Nhận thưởng +15 XP 🏆'
+                              : 'Finish! 🏆'
                           : isVi
                             ? 'Từ tiếp theo'
                             : 'Next Word'}
@@ -1103,11 +1107,19 @@ export function PhonicsBirdsBlendingGame({
                     <strong>45-Day Phonics Journey</strong>?
                   </>
                 )
-              ) : (
+              ) : isVi ? (
                 <>
                   Bé đã nghe đàn chim ghép đúng{' '}
                   <strong>
                     {words.length}/{words.length} từ ({dayData.title})
+                  </strong>
+                  !
+                </>
+              ) : (
+                <>
+                  You blended all{' '}
+                  <strong>
+                    {words.length}/{words.length} words ({dayData.title})
                   </strong>
                   !
                 </>
@@ -1118,7 +1130,7 @@ export function PhonicsBirdsBlendingGame({
               <div className="flex items-center gap-2.5 bg-amber-50 px-5 py-2.5 rounded-2xl border-2 border-amber-200 mb-6">
                 <Star className="w-6 h-6 fill-amber-400 text-amber-500" />
                 <span className="font-black text-amber-700 text-lg">
-                  +15 XP &amp; Hoàn Thành Trạm 1
+                  {isVi ? '+15 XP & Hoàn Thành Trạm 1' : 'Great Job! +1 Star'}
                 </span>
               </div>
             )}
@@ -1156,7 +1168,7 @@ export function PhonicsBirdsBlendingGame({
                   className="px-5 py-2.5 rounded-full bg-sky-100 hover:bg-sky-200 text-sky-800 border-2 border-sky-200 font-extrabold text-sm transition-all cursor-pointer flex items-center gap-1.5"
                 >
                   <span>🫧</span>
-                  <span>Thử Máy Ghép Vần</span>
+                  <span>{isVi ? 'Thử Máy Ghép Vần' : 'Try Bubbles'}</span>
                 </button>
               )}
 
@@ -1168,7 +1180,7 @@ export function PhonicsBirdsBlendingGame({
                 >
                   <span className="pointer-events-none absolute inset-0 translate-y-[4px] rounded-full bg-[#0369a1]" />
                   <span className="relative px-6 py-2.5 rounded-full bg-gradient-to-b from-[#38bdf8] via-[#0ea5e9] to-[#0284c7] border-2 border-[#bae6fd] text-white font-black text-sm shadow-[inset_0_2px_2px_rgba(255,255,255,0.55)] transition-transform duration-100 -translate-y-[1px] group-hover/done:-translate-y-[2px] group-active/done:translate-y-[3px]">
-                    Trở về Bản đồ ➔
+                    {isVi ? 'Trở về Bản đồ ➔' : 'Back to Games ➔'}
                   </span>
                 </button>
               )}

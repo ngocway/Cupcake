@@ -59,6 +59,8 @@ export interface PhonicsMonsterGameProps {
   isAlreadyCompleted?: boolean;
   onClose?: () => void;
   onSwitchToBubbles?: () => void;
+  isVi?: boolean;
+  hideTopNav?: boolean;
 }
 
 interface MonsterRoundData {
@@ -541,6 +543,8 @@ export function PhonicsMonsterGame({
   onComplete,
   onClose,
   onSwitchToBubbles,
+  isVi = true,
+  hideTopNav = false,
 }: PhonicsMonsterGameProps) {
   const [rounds, setRounds] = useState<MonsterRoundData[]>(() =>
     generateMonsterRounds(dayData)
@@ -913,18 +917,18 @@ export function PhonicsMonsterGame({
       <header className="relative z-30 w-full px-2.5 py-2 sm:px-6 sm:py-3 flex items-center justify-between gap-2 flex-shrink-0">
         {/* Left: Back + Mode Switch */}
         <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
-          {onClose && (
+          {!hideTopNav && onClose && (
             <button
               type="button"
               onClick={onClose}
               className="px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-2xl bg-white/95 hover:bg-white text-slate-700 font-bold text-xs sm:text-sm flex items-center gap-1.5 border-2 border-sky-100 shadow-[0_3px_0_#0369a1] active:translate-y-[2px] transition-all cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4 text-sky-600" />
-              <span className="hidden sm:inline">Bản đồ</span>
+              <span className="hidden sm:inline">{isVi ? 'Bản đồ' : 'Back'}</span>
             </button>
           )}
 
-          {onSwitchToBubbles && !isGameOver && (
+          {!hideTopNav && onSwitchToBubbles && !isGameOver && (
             <button
               type="button"
               onClick={() => {
@@ -932,10 +936,10 @@ export function PhonicsMonsterGame({
                 onSwitchToBubbles();
               }}
               className="px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-2xl bg-sky-900/45 hover:bg-sky-900/65 text-white font-bold text-xs sm:text-sm flex items-center gap-1.5 border border-white/30 backdrop-blur-sm transition-all cursor-pointer"
-              title="Đổi sang Trò chơi Bong bóng"
+              title={isVi ? 'Đổi sang Trò chơi Bong bóng' : 'Switch to Sound Bubbles'}
             >
               <span>🫧</span>
-              <span className="hidden md:inline">Bong bóng</span>
+              <span className="hidden md:inline">{isVi ? 'Bong bóng' : 'Bubbles'}</span>
             </button>
           )}
         </div>
@@ -945,7 +949,11 @@ export function PhonicsMonsterGame({
           <div className="min-w-0 flex items-center justify-center font-fredoka">
             <div className="px-3.5 py-1.5 rounded-full bg-amber-300 text-slate-900 font-black text-xs sm:text-sm border-2 border-white shadow-md flex items-center gap-1.5">
               <GraduationCap className="w-4 h-4" />
-              <span>CHẾ ĐỘ BẢNG LỚP HỌC ({dayData.title})</span>
+              <span>
+                {isVi
+                  ? `CHẾ ĐỘ BẢNG LỚP HỌC (${dayData.title})`
+                  : `CLASSROOM MODE (${dayData.title})`}
+              </span>
             </div>
           </div>
         )}
@@ -965,11 +973,21 @@ export function PhonicsMonsterGame({
                     ? 'bg-amber-300 text-slate-900 border-white shadow-sm'
                     : 'bg-sky-900/45 hover:bg-sky-900/65 text-white border-white/30'
                 }`}
-                title="Ẩn/hiện hình trong miệng để luyện nghe âm"
+                title={
+                  isVi
+                    ? 'Ẩn/hiện hình trong miệng để luyện nghe âm'
+                    : 'Show or hide picture for listening practice'
+                }
               >
                 {showMysteryPrompt ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 <span className="hidden lg:inline">
-                  {showMysteryPrompt ? 'Hiện hình' : 'Ẩn hình'}
+                  {showMysteryPrompt
+                    ? isVi
+                      ? 'Hiện hình'
+                      : 'Show Pic'
+                    : isVi
+                      ? 'Ẩn hình'
+                      : 'Hide Pic'}
                 </span>
               </button>
 
@@ -984,10 +1002,10 @@ export function PhonicsMonsterGame({
                     ? 'bg-amber-300 text-slate-900 border-white shadow-sm'
                     : 'bg-sky-900/45 hover:bg-sky-900/65 text-white border-white/30'
                 }`}
-                title="Chế độ chiếu bảng lớp học cỡ lớn"
+                title={isVi ? 'Chế độ chiếu bảng lớp học cỡ lớn' : 'Classroom Board Mode'}
               >
                 <GraduationCap className="w-4 h-4" />
-                <span className="hidden lg:inline">Bảng lớp</span>
+                <span className="hidden lg:inline">{isVi ? 'Bảng lớp' : 'Board'}</span>
               </button>
 
               {classroomMode && (
@@ -995,10 +1013,10 @@ export function PhonicsMonsterGame({
                   type="button"
                   onClick={handleSkipClassroomRound}
                   className="px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-2xl bg-white text-sky-900 font-bold text-xs flex items-center gap-1 border border-white shadow-sm cursor-pointer"
-                  title="Đổi từ khác cho bạn tiếp theo"
+                  title={isVi ? 'Đổi từ khác cho bạn tiếp theo' : 'Next word'}
                 >
                   <Shuffle className="w-4 h-4" />
-                  <span className="hidden sm:inline">Từ mới</span>
+                  <span className="hidden sm:inline">{isVi ? 'Từ mới' : 'New Word'}</span>
                 </button>
               )}
             </>
@@ -1008,7 +1026,15 @@ export function PhonicsMonsterGame({
             type="button"
             onClick={toggleFullscreen}
             className="p-2 rounded-2xl bg-white/95 hover:bg-white text-sky-700 border-2 border-sky-100 shadow-[0_3px_0_#0369a1] active:translate-y-[2px] transition-all cursor-pointer"
-            title={isFullscreen ? 'Thu nhỏ' : 'Toàn màn hình'}
+            title={
+              isFullscreen
+                ? isVi
+                  ? 'Thu nhỏ'
+                  : 'Exit fullscreen'
+                : isVi
+                  ? 'Toàn màn hình'
+                  : 'Fullscreen'
+            }
           >
             {isFullscreen ? <Minimize className="w-4 h-4" /> : <Maximize className="w-4 h-4" />}
           </button>
@@ -1110,7 +1136,7 @@ export function PhonicsMonsterGame({
                               ?
                             </span>
                             <span className="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider mt-1">
-                              Nghe nhé!
+                              {isVi ? 'Nghe nhé!' : 'Listen!'}
                             </span>
                           </motion.div>
                         ) : (
@@ -1136,8 +1162,8 @@ export function PhonicsMonsterGame({
                             ? 'bg-amber-400 text-slate-900 scale-110'
                             : 'bg-sky-500 hover:bg-sky-400 text-white'
                         }`}
-                        aria-label="Nghe lại từ"
-                        title="Bấm để nghe lại từ"
+                        aria-label={isVi ? 'Nghe lại từ' : 'Listen again'}
+                        title={isVi ? 'Bấm để nghe lại từ' : 'Tap to listen again'}
                       >
                         <Volume2
                           className={`w-5 h-5 sm:w-7 sm:h-7 ${isSpeaking ? 'animate-pulse' : ''}`}
@@ -1246,24 +1272,38 @@ export function PhonicsMonsterGame({
 
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-black mb-2">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>{monsterTheme.name} đã ăn no căng bụng!</span>
+              <span>
+                {isVi ? `${monsterTheme.name} đã ăn no căng bụng!` : `${monsterTheme.name} is full & happy!`}
+              </span>
             </div>
 
             <h3 className="text-2xl sm:text-3xl font-black text-slate-900 mb-2">
-              Bé Cho Quái Vật Ăn Tuyệt Vời!
+              {isVi ? 'Bé Cho Quái Vật Ăn Tuyệt Vời!' : 'Awesome Cookie Feeder!'}
             </h3>
             <p className="text-sm sm:text-base text-slate-600 max-w-md mb-5 font-sans">
-              Bé đã chọn đúng toàn bộ{' '}
-              <strong>
-                {TOTAL_ROUNDS}/{TOTAL_ROUNDS} chiếc bánh từ vựng ({dayData.title})
-              </strong>{' '}
-              và ghi được <strong>{score} pts</strong>!
+              {isVi ? (
+                <>
+                  Bé đã chọn đúng toàn bộ{' '}
+                  <strong>
+                    {TOTAL_ROUNDS}/{TOTAL_ROUNDS} chiếc bánh từ vựng ({dayData.title})
+                  </strong>{' '}
+                  và ghi được <strong>{score} pts</strong>!
+                </>
+              ) : (
+                <>
+                  You fed all{' '}
+                  <strong>
+                    {TOTAL_ROUNDS}/{TOTAL_ROUNDS} word cookies ({dayData.title})
+                  </strong>{' '}
+                  and scored <strong>{score} pts</strong>!
+                </>
+              )}
             </p>
 
             <div className="flex items-center gap-2.5 bg-amber-50 px-5 py-2.5 rounded-2xl border-2 border-amber-200 mb-6">
               <Star className="w-6 h-6 fill-amber-400 text-amber-500" />
               <span className="font-black text-amber-700 text-lg">
-                +20 XP &amp; Hoàn Thành Trạm 3
+                {isVi ? '+20 XP & Hoàn Thành Trạm 3' : 'Yummy Job! +1 Star'}
               </span>
             </div>
 
@@ -1274,7 +1314,7 @@ export function PhonicsMonsterGame({
                 className="px-5 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition-all cursor-pointer flex items-center gap-1.5"
               >
                 <RotateCcw className="w-4 h-4" />
-                <span>Cho ăn lại</span>
+                <span>{isVi ? 'Cho ăn lại' : 'Play Again'}</span>
               </button>
 
               {onSwitchToBubbles && (
@@ -1287,7 +1327,7 @@ export function PhonicsMonsterGame({
                   className="px-5 py-2.5 rounded-full bg-sky-100 hover:bg-sky-200 text-sky-800 border-2 border-sky-200 font-extrabold text-sm transition-all cursor-pointer flex items-center gap-1.5"
                 >
                   <span>🫧</span>
-                  <span>Thử Bong Bóng</span>
+                  <span>{isVi ? 'Thử Bong Bóng' : 'Try Bubbles'}</span>
                 </button>
               )}
 
@@ -1300,7 +1340,7 @@ export function PhonicsMonsterGame({
                   >
                     <span className="pointer-events-none absolute inset-0 translate-y-[4px] rounded-full bg-[#0369a1]" />
                     <span className="relative px-6 py-2.5 rounded-full bg-gradient-to-b from-[#38bdf8] via-[#0ea5e9] to-[#0284c7] border-2 border-[#bae6fd] text-white font-black text-sm shadow-[inset_0_2px_2px_rgba(255,255,255,0.55)] transition-transform duration-100 -translate-y-[1px] group-hover/done:-translate-y-[2px] group-active/done:translate-y-[3px]">
-                      Trở về Bản đồ ➔
+                      {isVi ? 'Trở về Bản đồ ➔' : 'Back to Games ➔'}
                     </span>
                   </button>
                 </CoolMode>

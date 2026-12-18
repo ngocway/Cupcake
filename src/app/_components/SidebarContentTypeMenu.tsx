@@ -303,6 +303,9 @@ export function SidebarContentTypeMenu({ initialStudyAgeGroup = "" }: SidebarCon
         .cefr-redesign-tile.classes:hover .cefr-redesign-tile-icon .material-symbols-rounded {
           animation: cap-bounce 0.6s ease-in-out infinite;
         }
+        .cefr-redesign-tile.phonics:hover .cefr-redesign-tile-icon svg {
+          animation: flash-flip-anim 0.6s ease-in-out infinite;
+        }
 
         .cefr-redesign-tile-top {
           display: flex;
@@ -361,6 +364,16 @@ export function SidebarContentTypeMenu({ initialStudyAgeGroup = "" }: SidebarCon
         .cefr-redesign-tile.classes .cefr-redesign-tile-icon { color: #E58A1F; }
         .cefr-redesign-tile.classes .cefr-redesign-tile-label { color: #C26C08; }
         .cefr-redesign-tile.classes.active { border-color: #E58A1F; box-shadow: 0 0 10px rgba(229, 138, 31, 0.25); }
+
+        .cefr-redesign-tile.phonics {
+          background: linear-gradient(135deg, #FFD8BF 0%, #FFC9DD 100%) !important;
+        }
+        .cefr-redesign-tile.phonics .cefr-redesign-tile-icon { color: #E11D48; }
+        .cefr-redesign-tile.phonics .cefr-redesign-tile-label { color: #C23319; }
+        .cefr-redesign-tile.phonics.active {
+          border-color: #F43F5E;
+          box-shadow: 0 0 10px rgba(244, 63, 94, 0.25);
+        }
 
         /* Locked Tile Overlay Styles */
         .cefr-redesign-tile.locked-tile {
@@ -560,6 +573,25 @@ export function SidebarContentTypeMenu({ initialStudyAgeGroup = "" }: SidebarCon
                 {locale === "vi" ? "Shadowing by Books" : "Shadowing by Books"}
               </p>
             </button>
+
+            {/* Phonics Adventure Portal (7th 1x1 Tile) */}
+            <Link
+              href="/phonics"
+              prefetch={true}
+              className={`cefr-redesign-tile phonics decoration-transparent text-inherit text-left ${pathname === "/phonics" ? "active" : ""}`}
+            >
+              <div className="cefr-redesign-tile-top">
+                <div className="cefr-redesign-tile-icon">
+                  <Sparkles className="w-[26px] h-[26px] stroke-[2.3]" />
+                </div>
+                <span className="px-1.5 py-0.5 rounded-full bg-white/80 text-[10px] font-black text-rose-600 shadow-2xs">
+                  {locale === "vi" ? "Mới" : "New"}
+                </span>
+              </div>
+              <p className="cefr-redesign-tile-label">
+                Phonics
+              </p>
+            </Link>
           </div>
         </div>
 

@@ -56,6 +56,8 @@ export interface PhonicsBlendingLabProps {
   isAlreadyCompleted?: boolean;
   onClose?: () => void;
   onSwitchToBirds?: () => void;
+  isVi?: boolean;
+  hideTopNav?: boolean;
 }
 
 const VOWEL_IPA_MAP: Record<string, string> = {
@@ -78,46 +80,180 @@ export function formatShortMeaningVi(raw?: string): string {
     .trim();
 }
 
+const CONSONANT_IPA_MAP: Record<string, string> = {
+  sh: '/ʃ/',
+  ch: '/tʃ/',
+  th: '/θ/',
+  wh: '/w/',
+  qu: '/kw/',
+  ng: '/ŋ/',
+  nk: '/ŋk/',
+  ck: '/k/',
+  c: '/k/',
+  x: '/ks/',
+  j: '/dʒ/',
+  y: '/j/',
+  wr: '/r/',
+  gn: '/n/',
+  ph: '/f/',
+  dge: '/dʒ/',
+};
+
+const TEAM_PHONEME_MAP: Record<string, { phoneme: string; ipa: string }> = {
+  ai: { phoneme: 'ai', ipa: '/eɪ/' },
+  ay: { phoneme: 'ai', ipa: '/eɪ/' },
+  ee: { phoneme: 'ee', ipa: '/iː/' },
+  ea: { phoneme: 'ee', ipa: '/iː/' },
+  oa: { phoneme: 'oa', ipa: '/əʊ/' },
+  ow: { phoneme: 'oa', ipa: '/əʊ/' },
+  ou: { phoneme: 'ou', ipa: '/aʊ/' },
+  oo: { phoneme: 'oo', ipa: '/uː/' },
+  ue: { phoneme: 'oo', ipa: '/uː/' },
+  oe: { phoneme: 'oo', ipa: '/uː/' },
+  aw: { phoneme: 'or', ipa: '/ɔː/' },
+  ar: { phoneme: 'ar', ipa: '/ɑː/' },
+  or: { phoneme: 'or', ipa: '/ɔː/' },
+  er: { phoneme: 'er', ipa: '/ɜː/' },
+  ir: { phoneme: 'er', ipa: '/ɜː/' },
+  ur: { phoneme: 'er', ipa: '/ɜː/' },
+};
+
+const MAGIC_E_PHONEME_MAP: Record<string, { phoneme: string; ipa: string }> = {
+  a: { phoneme: 'ai', ipa: '/eɪ/' },
+  i: { phoneme: 'ie', ipa: '/aɪ/' },
+  o: { phoneme: 'oa', ipa: '/əʊ/' },
+  u: { phoneme: 'ue', ipa: '/juː/' },
+  e: { phoneme: 'ee', ipa: '/iː/' },
+};
+
+function consonantToPhoneme(raw: string): string {
+  const clean = raw.toLowerCase().trim();
+  if (clean === 'wh') return 'w';
+  if (clean === 'ph') return 'f';
+  if (clean === 'wr') return 'r';
+  if (clean === 'gn') return 'n';
+  if (clean === 'dge') return 'j';
+  return clean;
+}
+
+function consonantToIpa(raw: string): string {
+  const clean = raw.toLowerCase().trim();
+  return CONSONANT_IPA_MAP[clean] || `/${clean}/`;
+}
+
 export function splitWordForBubbles(wordItem: PhonicsWordItem, fallbackVowel: string) {
+  const cleanWord = wordItem.word.toLowerCase().trim();
   const onset = (wordItem.onset || '').toLowerCase().trim();
   const rime = (wordItem.rime || '').toLowerCase().trim();
-  const vowelIdx = rime.search(/[aeiou]/);
+  const b1 = onset || cleanWord.slice(0, 1);
+  const isB1Vowel = /^[aeiou]$/.test(b1);
+  const b1Phoneme = cleanWord === 'chute' ? 'sh' : cleanWord === 'germ' ? 'j' : isB1Vowel ? b1 : consonantToPhoneme(b1);
+  const b1Label = cleanWord === 'chute' ? '/ʃ/' : cleanWord === 'germ' ? '/dʒ/' : isB1Vowel ? VOWEL_IPA_MAP[b1] || `/${b1}/` : consonantToIpa(b1);
 
-  if (vowelIdx >= 0) {
-    const b1 = onset || wordItem.word.slice(0, 1).toLowerCase();
-    const b2 = rime[vowelIdx];
-    const b3 = rime.slice(vowelIdx + 1) || rime.slice(1) || '✨';
-    const isB1Vowel = /^[aeiou]$/.test(b1);
+  // Special irregular words: "glove" has short /ʌ/ sound despite -ove spelling; "clown"/"crown" use /aʊ/ for ow
+  if (cleanWord === 'glove') {
     return {
       b1,
-      b1Phoneme: b1,
-      b1Label: isB1Vowel
-        ? VOWEL_IPA_MAP[b1] || `/${b1}/`
-        : `/${b1 === 'c' ? 'k' : b1}/`,
+      b1Phoneme,
+      b1Label,
+      b2: 'o',
+      b2Phoneme: 'u',
+      b2Label: '/ʌ/',
+      b3: 've',
+      b3Phoneme: 'v',
+      b3Label: '/v/',
+    };
+  }
+  if (cleanWord === 'clown' || cleanWord === 'crown') {
+    return {
+      b1,
+      b1Phoneme,
+      b1Label,
+      b2: 'ow',
+      b2Phoneme: 'ou',
+      b2Label: '/aʊ/',
+      b3: 'n',
+      b3Phoneme: 'n',
+      b3Label: '/n/',
+    };
+  }
+
+  // 1. Check 2-letter vowel teams / Bossy-R patterns at the start of rime
+  const rimeTeam = rime.slice(0, 2);
+  if (TEAM_PHONEME_MAP[rimeTeam]) {
+    const info = TEAM_PHONEME_MAP[rimeTeam];
+    const tail = rime.slice(2);
+    const b3 = tail || '✨';
+    const b3Clean = tail.endsWith('e') && tail.length > 1 ? tail.slice(0, -1) : tail;
+    return {
+      b1,
+      b1Phoneme,
+      b1Label,
+      b2: rimeTeam,
+      b2Phoneme: info.phoneme,
+      b2Label: info.ipa,
+      b3,
+      b3Phoneme: b3 === '✨' ? '' : consonantToPhoneme(b3Clean),
+      b3Label: b3 === '✨' ? '✨' : consonantToIpa(b3Clean),
+    };
+  }
+
+  // 2. Check Magic E (VOWEL + CONSONANT + e, e.g., ake, ate, ike, ide, one, ose, ube, ute)
+  const magicEMatch = rime.match(/^([aeiou])([^aeiou]+)e$/);
+  if (magicEMatch) {
+    const vChar = magicEMatch[1];
+    const coda = magicEMatch[2];
+    const info =
+      vChar === 'u' && (b1 === 'fl' || b1 === 'bl' || b1 === 'r' || cleanWord === 'chute')
+        ? { phoneme: 'oo', ipa: '/uː/' }
+        : MAGIC_E_PHONEME_MAP[vChar];
+    const codaSound = coda === 's' && (rime === 'ose' || rime === 'use') ? 'z' : coda;
+    return {
+      b1,
+      b1Phoneme,
+      b1Label,
+      b2: vChar,
+      b2Phoneme: info.phoneme,
+      b2Label: info.ipa,
+      b3: `${coda}e`,
+      b3Phoneme: consonantToPhoneme(codaSound),
+      b3Label: consonantToIpa(codaSound),
+    };
+  }
+
+  // 3. Standard single-vowel rime (CVC / blends / digraph onsets)
+  const vowelIdx = rime.search(/[aeiou]/);
+  if (vowelIdx >= 0) {
+    const b2 = rime[vowelIdx];
+    const b3 = rime.slice(vowelIdx + 1) || rime.slice(1) || '✨';
+    return {
+      b1,
+      b1Phoneme,
+      b1Label,
       b2,
       b2Phoneme: b2,
       b2Label: VOWEL_IPA_MAP[b2] || `/${b2}/`,
       b3,
-      b3Phoneme: b3 === '✨' ? '' : b3,
-      b3Label: b3 === '✨' ? '✨' : `/${b3}/`,
+      b3Phoneme: b3 === '✨' ? '' : consonantToPhoneme(b3),
+      b3Label: b3 === '✨' ? '✨' : consonantToIpa(b3),
     };
   }
 
-  // Edge cases where onset holds the vowel (e.g. "egg": onset='e', rime='gg', or "ox": onset='o', rime='x')
+  // 4. Edge cases where onset holds the vowel (e.g. "egg", "ox", "ink")
   const fb = (fallbackVowel || 'a').toLowerCase();
-  const b1 = onset || fb;
-  const b2 = rime.length >= 2 ? rime[0] : rime || fb;
-  const b3 = rime.length >= 2 ? rime.slice(1) : '✨';
+  const edgeB1 = onset || fb;
+  const edgeB2 = rime.length >= 2 ? rime[0] : rime || fb;
+  const edgeB3 = rime.length >= 2 ? rime.slice(1) : '✨';
   return {
-    b1,
-    b1Phoneme: b1,
-    b1Label: VOWEL_IPA_MAP[b1] || `/${b1}/`,
-    b2,
-    b2Phoneme: b2,
-    b2Label: /^[aeiou]$/.test(b2) ? VOWEL_IPA_MAP[b2] || `/${b2}/` : `/${b2}/`,
-    b3,
-    b3Phoneme: b3 === '✨' ? '' : b3,
-    b3Label: b3 === '✨' ? '✨' : `/${b3}/`,
+    b1: edgeB1,
+    b1Phoneme: edgeB1,
+    b1Label: VOWEL_IPA_MAP[edgeB1] || `/${edgeB1}/`,
+    b2: edgeB2,
+    b2Phoneme: edgeB2,
+    b2Label: /^[aeiou]$/.test(edgeB2) ? VOWEL_IPA_MAP[edgeB2] || `/${edgeB2}/` : consonantToIpa(edgeB2),
+    b3: edgeB3,
+    b3Phoneme: edgeB3 === '✨' ? '' : consonantToPhoneme(edgeB3),
+    b3Label: edgeB3 === '✨' ? '✨' : consonantToIpa(edgeB3),
   };
 }
 
@@ -191,99 +327,98 @@ const WaterBubbleLetter = React.memo(function WaterBubbleLetter({
     <div className="relative flex flex-col items-center select-none font-fredoka z-10">
       <motion.button
         type="button"
-          onClick={onClick}
-          disabled={disabled}
-          animate={
-            isFusing
-              ? { y: 0, scale: 0.9 }
-              : isActiveStep
-                ? { y: -14, scale: 1.12 }
-                : isIdleFloating
-                  ? { y: [0, -5, 0], scale: 1 }
-                  : { y: 0, scale: 1 }
-          }
-          transition={
-            isFusing
-              ? { duration: 0.28, ease: [0.22, 1, 0.36, 1] }
-              : isActiveStep
-                ? { type: 'spring', stiffness: 360, damping: 18 }
-                : isIdleFloating
-                  ? {
-                    duration: 3.1 + floatDelay,
-                    delay: floatDelay,
-                    repeat: Infinity,
-                    ease: 'easeInOut',
-                  }
-                  : { duration: 0.24, ease: 'easeOut' }
-          }
-          whileHover={isFusing ? undefined : { scale: 1.07 }}
-          whileTap={isFusing ? undefined : { scale: 0.93 }}
-          className="relative cursor-pointer border-none bg-transparent p-0 outline-none disabled:cursor-default will-change-transform"
-        >
-          {/* Water Ripple Aura when speaking phoneme (lightweight, 2 rings, no shadow) */}
-          {isActiveStep && !isFusing && (
-            <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-              <Ripple
-                mainCircleSize={100}
-                circleGap={28}
-                numCircles={2}
-                mainCircleOpacity={0.48}
-                className="mask-none overflow-visible"
-                circleClassName="border-2 border-white/90 bg-white/20 shadow-none [--duration:1.1s] will-change-transform"
-              />
-            </div>
-          )}
-
-          {/* Crisp 2D Glass Water Shell (pure GPU gradient, zero backdrop-blur) */}
-          <div
-            ref={bubbleRef}
-            style={{
-              background: palette.fill,
-              borderColor: palette.border,
-              boxShadow: palette.glow,
-            }}
-            className={`relative w-20 h-20 sm:w-28 sm:h-28 md:w-32 md:h-32 rounded-full border-[3px] flex items-center justify-center transition-[border-color] duration-200 ${isActiveStep ? 'ring-4 ring-white/90' : ''
-              } ${isFusing ? 'border-white/60' : ''}`}
-          >
-            {/* 2D Flat Water Highlight Arc & Dot */}
-            <svg
-              viewBox="0 0 100 100"
-              className="pointer-events-none absolute inset-0 w-full h-full"
-            >
-              <path
-                d="M 24 40 A 30 30 0 0 1 48 18"
-                fill="none"
-                stroke="rgba(255,255,255,0.9)"
-                strokeWidth="5.5"
-                strokeLinecap="round"
-              />
-              <circle cx="22" cy="51" r="3.5" fill="rgba(255,255,255,0.85)" />
-              <path
-                d="M 58 82 A 28 28 0 0 0 80 62"
-                fill="none"
-                stroke="rgba(255,255,255,0.45)"
-                strokeWidth="3.5"
-                strokeLinecap="round"
-              />
-            </svg>
-
-            {/* Bold Crisp Letter (never distorted by Gooey blur) */}
-            <span
-              className={`relative z-10 font-black leading-none tracking-tight ${
-                letter.length >= 3
-                  ? 'text-3xl sm:text-5xl'
-                  : letter.length === 2
-                    ? 'text-4xl sm:text-5xl'
-                    : 'text-4xl sm:text-6xl'
-              } ${palette.letterColor}`}
-              style={{
-                textShadow: '0 2px 0 rgba(255, 255, 255, 0.92)',
-              }}
-            >
-              {letter}
-            </span>
+        onClick={onClick}
+        disabled={disabled}
+        animate={
+          isFusing
+            ? { y: 0, scale: 0.9 }
+            : isActiveStep
+              ? { y: -14, scale: 1.12 }
+              : isIdleFloating
+                ? { y: [0, -5, 0], scale: 1 }
+                : { y: 0, scale: 1 }
+        }
+        transition={
+          isFusing
+            ? { duration: 0.28, ease: [0.22, 1, 0.36, 1] }
+            : isActiveStep
+              ? { type: 'spring', stiffness: 360, damping: 18 }
+              : isIdleFloating
+                ? {
+                  duration: 3.1 + floatDelay,
+                  delay: floatDelay,
+                  repeat: Infinity,
+                  ease: 'easeInOut',
+                }
+                : { duration: 0.24, ease: 'easeOut' }
+        }
+        whileHover={isFusing ? undefined : { scale: 1.07 }}
+        whileTap={isFusing ? undefined : { scale: 0.93 }}
+        className="relative cursor-pointer border-none bg-transparent p-0 outline-none disabled:cursor-default will-change-transform"
+      >
+        {/* Water Ripple Aura when speaking phoneme (lightweight, 2 rings, no shadow) */}
+        {isActiveStep && !isFusing && (
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+            <Ripple
+              mainCircleSize={100}
+              circleGap={28}
+              numCircles={2}
+              mainCircleOpacity={0.48}
+              className="mask-none overflow-visible"
+              circleClassName="border-2 border-white/90 bg-white/20 shadow-none [--duration:1.1s] will-change-transform"
+            />
           </div>
-        </motion.button>
+        )}
+
+        {/* Crisp 2D Glass Water Shell (pure GPU gradient, zero backdrop-blur) */}
+        <div
+          ref={bubbleRef}
+          style={{
+            background: palette.fill,
+            borderColor: palette.border,
+            boxShadow: palette.glow,
+          }}
+          className={`relative w-20 h-20 sm:w-28 sm:h-28 md:w-32 md:h-32 rounded-full border-[3px] flex items-center justify-center transition-[border-color] duration-200 ${isActiveStep ? 'ring-4 ring-white/90' : ''
+            } ${isFusing ? 'border-white/60' : ''}`}
+        >
+          {/* 2D Flat Water Highlight Arc & Dot */}
+          <svg
+            viewBox="0 0 100 100"
+            className="pointer-events-none absolute inset-0 w-full h-full"
+          >
+            <path
+              d="M 24 40 A 30 30 0 0 1 48 18"
+              fill="none"
+              stroke="rgba(255,255,255,0.9)"
+              strokeWidth="5.5"
+              strokeLinecap="round"
+            />
+            <circle cx="22" cy="51" r="3.5" fill="rgba(255,255,255,0.85)" />
+            <path
+              d="M 58 82 A 28 28 0 0 0 80 62"
+              fill="none"
+              stroke="rgba(255,255,255,0.45)"
+              strokeWidth="3.5"
+              strokeLinecap="round"
+            />
+          </svg>
+
+          {/* Bold Crisp Letter (never distorted by Gooey blur) */}
+          <span
+            className={`relative z-10 font-black leading-none tracking-tight ${letter.length >= 3
+                ? 'text-3xl sm:text-5xl'
+                : letter.length === 2
+                  ? 'text-4xl sm:text-5xl'
+                  : 'text-4xl sm:text-6xl'
+              } ${palette.letterColor}`}
+            style={{
+              textShadow: '0 2px 0 rgba(255, 255, 255, 0.92)',
+            }}
+          >
+            {letter}
+          </span>
+        </div>
+      </motion.button>
 
       {/* Phoneme Pill Below Bubble (fades out gently as bubbles approach & fuse) */}
       <motion.button
@@ -509,47 +644,47 @@ const BottomWordDock = React.memo(function BottomWordDock({
               <button
                 type="button"
                 onClick={() => onSelectWord(item, idx)}
-                  disabled={isSequenceRunning}
-                  className="group relative w-full cursor-pointer select-none border-none bg-transparent p-0 outline-none disabled:cursor-not-allowed"
+                disabled={isSequenceRunning}
+                className="group relative w-full cursor-pointer select-none border-none bg-transparent p-0 outline-none disabled:cursor-not-allowed"
+              >
+                <span className="pointer-events-none absolute inset-0 translate-y-[7px] rounded-2xl sm:rounded-[20px] bg-slate-900/18 blur-[3px] transition-transform duration-150 ease-out group-hover:translate-y-[9px] group-active:translate-y-[3px]" />
+
+                <span
+                  className={`pointer-events-none absolute inset-0 translate-y-[5px] rounded-2xl sm:rounded-[20px] transition-colors duration-200 ${edgeColorClass}`}
+                />
+
+                <span
+                  className={`relative flex w-full flex-col items-center justify-center rounded-2xl sm:rounded-[20px] py-1.5 px-1 sm:py-2 sm:px-2 transition-transform duration-100 ease-out group-active:translate-y-[4px] ${frontSurfaceClass}`}
                 >
-                  <span className="pointer-events-none absolute inset-0 translate-y-[7px] rounded-2xl sm:rounded-[20px] bg-slate-900/18 blur-[3px] transition-transform duration-150 ease-out group-hover:translate-y-[9px] group-active:translate-y-[3px]" />
+                  <span className="pointer-events-none absolute inset-x-2 top-1 h-[38%] rounded-t-xl bg-gradient-to-b from-white/65 via-white/20 to-transparent" />
 
-                  <span
-                    className={`pointer-events-none absolute inset-0 translate-y-[5px] rounded-2xl sm:rounded-[20px] transition-colors duration-200 ${edgeColorClass}`}
-                  />
-
-                  <span
-                    className={`relative flex w-full flex-col items-center justify-center rounded-2xl sm:rounded-[20px] py-1.5 px-1 sm:py-2 sm:px-2 transition-transform duration-100 ease-out group-active:translate-y-[4px] ${frontSurfaceClass}`}
-                  >
-                    <span className="pointer-events-none absolute inset-x-2 top-1 h-[38%] rounded-t-xl bg-gradient-to-b from-white/65 via-white/20 to-transparent" />
-
-                    {(isSelected || isLearned) && (
-                      <span
-                        className={`absolute -top-2 -right-1.5 w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black shadow-md ring-2 ring-white z-20 ${isSelected
-                          ? 'bg-gradient-to-b from-amber-300 to-amber-500 text-amber-950'
-                          : 'bg-gradient-to-b from-emerald-400 to-emerald-600 text-white'
-                          }`}
-                      >
-                        {isSelected ? '★' : '✓'}
-                      </span>
-                    )}
-
+                  {(isSelected || isLearned) && (
                     <span
-                      className={`relative z-10 text-2xl sm:text-3xl md:text-[34px] font-black leading-none mb-1 ${isSelected
-                        ? 'text-white drop-shadow-[0_2px_2px_rgba(136,19,55,0.55)]'
-                        : 'drop-shadow-[0_1px_0_rgba(255,255,255,0.9)]'
+                      className={`absolute -top-2 -right-1.5 w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black shadow-md ring-2 ring-white z-20 ${isSelected
+                        ? 'bg-gradient-to-b from-amber-300 to-amber-500 text-amber-950'
+                        : 'bg-gradient-to-b from-emerald-400 to-emerald-600 text-white'
                         }`}
                     >
-                      {item.onset}
+                      {isSelected ? '★' : '✓'}
                     </span>
+                  )}
 
-                    <span
-                      className={`relative z-10 rounded-full px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[11px] font-bold leading-none tracking-tight whitespace-nowrap ${formulaBadgeClass}`}
-                    >
-                      -{item.rime} ➔ <strong className="font-black">{item.word}</strong>
-                    </span>
+                  <span
+                    className={`relative z-10 text-2xl sm:text-3xl md:text-[34px] font-black leading-none mb-1 ${isSelected
+                      ? 'text-white drop-shadow-[0_2px_2px_rgba(136,19,55,0.55)]'
+                      : 'drop-shadow-[0_1px_0_rgba(255,255,255,0.9)]'
+                      }`}
+                  >
+                    {item.onset}
                   </span>
-                </button>
+
+                  <span
+                    className={`relative z-10 rounded-full px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[11px] font-bold leading-none tracking-tight whitespace-nowrap ${formulaBadgeClass}`}
+                  >
+                    -{item.rime} ➔ <strong className="font-black">{item.word}</strong>
+                  </span>
+                </span>
+              </button>
             </DockWaveItem>
           );
         })}
@@ -564,6 +699,8 @@ export function PhonicsBlendingLab({
   isAlreadyCompleted = false,
   onClose,
   onSwitchToBirds,
+  isVi = true,
+  hideTopNav = false,
 }: PhonicsBlendingLabProps) {
   const words = dayData.words;
   const rime = dayData.rime;
@@ -962,19 +1099,19 @@ export function PhonicsBlendingLab({
         <header className="relative z-30 w-full px-3 py-2 sm:px-6 sm:py-3 flex items-center justify-between gap-2 bg-transparent pointer-events-none flex-shrink-0">
           {/* Left: 3D Back to Map + Mode Switch */}
           <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2">
-            {onClose && (
+            {!hideTopNav && onClose && (
               <button
                 type="button"
                 onClick={onClose}
                 className="px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-2xl bg-white/95 hover:bg-white text-slate-700 font-bold text-xs sm:text-sm flex items-center gap-1.5 border-2 border-white shadow-[0_3px_0_#7dd3fc,0_6px_14px_rgba(2,132,199,0.16)] active:translate-y-[2px] transition-all cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4 text-sky-600" />
-                <span className="hidden sm:inline">Quay lại Bản đồ</span>
-                <span className="sm:hidden">Bản đồ</span>
+                <span className="hidden sm:inline">{isVi ? 'Quay lại Bản đồ' : 'Back to Games'}</span>
+                <span className="sm:hidden">{isVi ? 'Bản đồ' : 'Back'}</span>
               </button>
             )}
 
-            {onSwitchToBirds && mode === 'explore' && (
+            {!hideTopNav && onSwitchToBirds && mode === 'explore' && (
               <button
                 type="button"
                 onClick={() => {
@@ -982,10 +1119,10 @@ export function PhonicsBlendingLab({
                   onSwitchToBirds();
                 }}
                 className="px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-2xl bg-amber-300 hover:bg-amber-200 text-slate-900 font-black text-xs sm:text-sm flex items-center gap-1.5 border-2 border-white shadow-[0_3px_0_#d97706] active:translate-y-[2px] transition-all cursor-pointer"
-                title="Đổi sang Đàn Chim Ghép Vần"
+                title={isVi ? 'Đổi sang Đàn Chim Ghép Vần' : 'Switch to Bird Blending'}
               >
                 <span>🐦</span>
-                <span className="hidden md:inline">Đàn chim</span>
+                <span className="hidden md:inline">{isVi ? 'Đàn chim' : 'Birds'}</span>
               </button>
             )}
           </div>
@@ -996,7 +1133,7 @@ export function PhonicsBlendingLab({
               type="button"
               onClick={toggleFullscreen}
               className="px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-2xl bg-white/95 hover:bg-white text-slate-700 font-bold text-xs sm:text-sm flex items-center gap-1.5 border-2 border-white shadow-[0_3px_0_#7dd3fc,0_6px_14px_rgba(2,132,199,0.16)] active:translate-y-[2px] transition-all cursor-pointer"
-              title="Bật/Tắt Toàn Màn Hình"
+              title={isVi ? 'Bật/Tắt Toàn Màn Hình' : 'Toggle Fullscreen'}
             >
               {isFullscreen ? (
                 <Minimize className="w-4 h-4 text-sky-600" />
@@ -1004,7 +1141,7 @@ export function PhonicsBlendingLab({
                 <Maximize className="w-4 h-4 text-sky-600" />
               )}
               <span className="hidden sm:inline">
-                {isFullscreen ? 'Thu nhỏ' : 'Toàn màn hình'}
+                {isFullscreen ? (isVi ? 'Thu nhỏ' : 'Exit') : isVi ? 'Toàn màn hình' : 'Fullscreen'}
               </span>
             </button>
           </div>
@@ -1135,8 +1272,8 @@ export function PhonicsBlendingLab({
                   </div>
                 </motion.div>
 
-                {/* SHORT VIETNAMESE MEANING BESIDE THE CARD (no label prefix) */}
-                {isRevealed && !isSequenceRunning && shortMeaningVi && (
+                {/* SHORT VIETNAMESE MEANING (OR IPA IN EN-ONLY MODE) BESIDE THE CARD */}
+                {isRevealed && !isSequenceRunning && (isVi ? shortMeaningVi : activeWord?.ipa) && (
                   <motion.div
                     initial={{ opacity: 0, x: -8 }}
                     animate={{ opacity: 1, x: 0 }}
@@ -1145,9 +1282,9 @@ export function PhonicsBlendingLab({
                   >
                     <div
                       className="px-3.5 py-1 sm:px-5 sm:py-2 rounded-full sm:rounded-2xl bg-white/95 border-2 border-white text-[#0c4a6e] font-fredoka font-bold text-xs sm:text-lg leading-snug shadow-[0_6px_16px_rgba(2,132,199,0.16),0_3px_0_#bae6fd] whitespace-nowrap sm:whitespace-normal sm:w-max sm:max-w-[230px] md:max-w-[260px]"
-                      title={activeWord.meaningVi}
+                      title={isVi ? activeWord.meaningVi : activeWord.ipa}
                     >
-                      {shortMeaningVi}
+                      {isVi ? shortMeaningVi : activeWord.ipa}
                     </div>
                   </motion.div>
                 )}
@@ -1249,9 +1386,8 @@ export function PhonicsBlendingLab({
               >
                 {/* Animated Beams kept mounted and faded cleanly before slide */}
                 <div
-                  className={`pointer-events-none absolute inset-0 transition-opacity duration-150 ${
-                    !isMerged ? 'opacity-100' : 'opacity-0'
-                  }`}
+                  className={`pointer-events-none absolute inset-0 transition-opacity duration-150 ${!isMerged ? 'opacity-100' : 'opacity-0'
+                    }`}
                 >
                   <AnimatedBeam
                     containerRef={bubblesStageRef}
@@ -1379,11 +1515,11 @@ export function PhonicsBlendingLab({
                 transition={
                   isMerged
                     ? {
-                        delay: 0.26,
-                        duration: 0.44,
-                        times: [0, 0.58, 0.82, 1],
-                        ease: [0.22, 1, 0.36, 1],
-                      }
+                      delay: 0.26,
+                      duration: 0.44,
+                      times: [0, 0.58, 0.82, 1],
+                      ease: [0.22, 1, 0.36, 1],
+                    }
                     : { duration: 0.16, ease: 'easeOut' }
                 }
                 style={{ pointerEvents: isMerged ? 'auto' : 'none' }}
@@ -1392,86 +1528,85 @@ export function PhonicsBlendingLab({
                 <motion.button
                   type="button"
                   onClick={() => void handleTapMergedWordOrAnimal()}
-                    animate={
-                      isMerged && !isSequenceRunning
-                        ? { y: [0, -6, 0] }
-                        : { y: 0 }
-                    }
-                    transition={
-                      isMerged && !isSequenceRunning
-                        ? {
-                            duration: 3.2,
-                            repeat: Infinity,
-                            ease: 'easeInOut',
-                          }
-                        : { duration: 0.15 }
-                    }
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.94 }}
-                    style={{
-                      background:
-                        'radial-gradient(circle at 26% 24%, rgba(255,255,255,0.97) 0%, rgba(254,205,211,0.88) 36%, rgba(254,240,138,0.84) 64%, rgba(125,211,252,0.9) 100%)',
-                      boxShadow:
-                        '0 16px 36px rgba(2,132,199,0.25), inset 0 8px 16px rgba(255,255,255,0.95), inset -10px -12px 22px rgba(56,189,248,0.25)',
-                    }}
-                    className="relative w-40 h-40 sm:w-48 sm:h-48 md:w-52 md:h-52 rounded-full border-4 border-white flex flex-col items-center justify-center cursor-pointer outline-none will-change-transform"
-                    title={`Tap bubble to listen: "${activeWord.word}"`}
-                  >
-                    {/* Magic UI Ripple Celebration Halo (Always mounted, toggled via opacity for zero DOM churn) */}
-                    <div
-                      className={`pointer-events-none absolute inset-0 flex items-center justify-center transition-opacity duration-300 ${
-                        isMerged && !isSequenceRunning ? 'opacity-100' : 'opacity-0'
+                  animate={
+                    isMerged && !isSequenceRunning
+                      ? { y: [0, -6, 0] }
+                      : { y: 0 }
+                  }
+                  transition={
+                    isMerged && !isSequenceRunning
+                      ? {
+                        duration: 3.2,
+                        repeat: Infinity,
+                        ease: 'easeInOut',
+                      }
+                      : { duration: 0.15 }
+                  }
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.94 }}
+                  style={{
+                    background:
+                      'radial-gradient(circle at 26% 24%, rgba(255,255,255,0.97) 0%, rgba(254,205,211,0.88) 36%, rgba(254,240,138,0.84) 64%, rgba(125,211,252,0.9) 100%)',
+                    boxShadow:
+                      '0 16px 36px rgba(2,132,199,0.25), inset 0 8px 16px rgba(255,255,255,0.95), inset -10px -12px 22px rgba(56,189,248,0.25)',
+                  }}
+                  className="relative w-40 h-40 sm:w-48 sm:h-48 md:w-52 md:h-52 rounded-full border-4 border-white flex flex-col items-center justify-center cursor-pointer outline-none will-change-transform"
+                  title={`Tap bubble to listen: "${activeWord.word}"`}
+                >
+                  {/* Magic UI Ripple Celebration Halo (Always mounted, toggled via opacity for zero DOM churn) */}
+                  <div
+                    className={`pointer-events-none absolute inset-0 flex items-center justify-center transition-opacity duration-300 ${isMerged && !isSequenceRunning ? 'opacity-100' : 'opacity-0'
                       }`}
-                    >
-                      <Ripple
-                        mainCircleSize={170}
-                        circleGap={36}
-                        numCircles={2}
-                        mainCircleOpacity={0.36}
-                        className="mask-none overflow-visible"
-                        circleClassName="border-2 border-white/85 bg-white/12 shadow-none [--duration:2.2s] will-change-transform"
-                      />
-                    </div>
+                  >
+                    <Ripple
+                      mainCircleSize={170}
+                      circleGap={36}
+                      numCircles={2}
+                      mainCircleOpacity={0.36}
+                      className="mask-none overflow-visible"
+                      circleClassName="border-2 border-white/85 bg-white/12 shadow-none [--duration:2.2s] will-change-transform"
+                    />
+                  </div>
 
-                    {/* 2D Vector Flat Specular Bubble Highlights */}
-                    <svg
-                      viewBox="0 0 100 100"
-                      className="pointer-events-none absolute inset-0 w-full h-full"
-                    >
-                      <path
-                        d="M 22 40 A 32 32 0 0 1 48 16"
-                        fill="none"
-                        stroke="rgba(255,255,255,0.95)"
-                        strokeWidth="4.8"
-                        strokeLinecap="round"
-                      />
-                      <circle cx="20" cy="50" r="3" fill="rgba(255,255,255,0.9)" />
-                      <path
-                        d="M 60 84 A 30 30 0 0 0 82 62"
-                        fill="none"
-                        stroke="rgba(255,255,255,0.5)"
-                        strokeWidth="3"
-                        strokeLinecap="round"
-                      />
-                    </svg>
+                  {/* 2D Vector Flat Specular Bubble Highlights */}
+                  <svg
+                    viewBox="0 0 100 100"
+                    className="pointer-events-none absolute inset-0 w-full h-full"
+                  >
+                    <path
+                      d="M 22 40 A 32 32 0 0 1 48 16"
+                      fill="none"
+                      stroke="rgba(255,255,255,0.95)"
+                      strokeWidth="4.8"
+                      strokeLinecap="round"
+                    />
+                    <circle cx="20" cy="50" r="3" fill="rgba(255,255,255,0.9)" />
+                    <path
+                      d="M 60 84 A 30 30 0 0 0 82 62"
+                      fill="none"
+                      stroke="rgba(255,255,255,0.5)"
+                      strokeWidth="3"
+                      strokeLinecap="round"
+                    />
+                  </svg>
 
-                    {/* Merged Full Word (Onset + Rime Highlighted) */}
-                    <div
-                      className="relative z-10 text-5xl sm:text-6xl md:text-[4rem] font-black leading-none tracking-wide"
-                      style={{
-                        textShadow: '0 3px 0 rgba(255, 255, 255, 0.92)',
-                      }}
-                    >
-                      <span className="text-[#e11d48]">{activeWord.onset}</span>
-                      <span className="text-[#0369a1]">{activeWord.rime}</span>
-                    </div>
+                  {/* Merged Full Word (Onset + Rime Highlighted) */}
+                  <div
+                    className="relative z-10 text-5xl sm:text-6xl md:text-[4rem] font-black leading-none tracking-wide"
+                    style={{
+                      textShadow: '0 3px 0 rgba(255, 255, 255, 0.92)',
+                    }}
+                  >
+                    <span className="text-[#e11d48]">{activeWord.onset}</span>
+                    <span className="text-[#0369a1]">{activeWord.rime}</span>
+                  </div>
 
-                    {/* IPA + Sound Pill Inside Giant Bubble */}
-                    <span className="relative z-10 mt-2 px-3 py-0.5 rounded-full bg-white/92 text-sky-800 font-sans font-extrabold text-xs sm:text-sm border border-white shadow-xs flex items-center gap-1">
-                      <Volume2 className="w-3.5 h-3.5 text-sky-600" />
-                      <span>{activeWord.ipa}</span>
-                    </span>
-                  </motion.button>
+                  {/* IPA + Sound Pill Inside Giant Bubble */}
+                  <span className="relative z-10 mt-2 px-3 py-0.5 rounded-full bg-white/92 text-sky-800 font-sans font-extrabold text-xs sm:text-sm border border-white shadow-xs flex items-center gap-1">
+                    <Volume2 className="w-3.5 h-3.5 text-sky-600" />
+                    <span>{activeWord.ipa}</span>
+                  </span>
+                </motion.button>
               </motion.div>
             </div>
 
@@ -1491,12 +1626,12 @@ export function PhonicsBlendingLab({
                       void runBlendingSequence(activeWord, activeWordIndex);
                     }}
                     className="group/rep relative inline-flex flex-shrink-0 cursor-pointer border-none bg-transparent p-0 outline-none"
-                    title="Đọc lại từ này"
+                    title={isVi ? 'Đọc lại từ này' : 'Repeat this word'}
                   >
                     <span className="pointer-events-none absolute inset-0 translate-y-[4px] rounded-full bg-[#be123c]" />
                     <span className="relative px-4 py-1.5 sm:px-5 sm:py-2 rounded-full bg-gradient-to-b from-[#ff5c82] via-[#f43f5e] to-[#e11d48] border-2 border-white text-white font-fredoka font-black text-xs sm:text-sm flex items-center gap-1.5 shadow-md transition-transform duration-100 -translate-y-[1px] group-hover/rep:-translate-y-[2.5px] group-active/rep:translate-y-[3px] whitespace-nowrap">
                       <RotateCcw className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                      <span>Đọc Lại</span>
+                      <span>{isVi ? 'Đọc Lại' : 'Repeat'}</span>
                     </span>
                   </button>
                 </motion.div>
@@ -1581,20 +1716,32 @@ export function PhonicsBlendingLab({
               </div>
 
               <h3 className="text-2xl sm:text-3xl font-black text-slate-900 mb-2">
-                Tuyệt vời! Bé Đã Hoàn Thành Trạm 1!
+                {isVi ? 'Tuyệt vời! Bé Đã Hoàn Thành Trạm 1!' : 'Awesome Bubble Blending!'}
               </h3>
               <p className="text-sm sm:text-base text-slate-600 max-w-md mb-6 font-sans">
-                Bé đã ghép trọn vẹn cả{' '}
-                <strong>
-                  {words.length}/{words.length} bong bóng nước ({dayData.title})
-                </strong>{' '}
-                và thắp sáng cầu vồng bầu trời!
+                {isVi ? (
+                  <>
+                    Bé đã ghép trọn vẹn cả{' '}
+                    <strong>
+                      {words.length}/{words.length} bong bóng nước ({dayData.title})
+                    </strong>{' '}
+                    và thắp sáng cầu vồng bầu trời!
+                  </>
+                ) : (
+                  <>
+                    You blended all{' '}
+                    <strong>
+                      {words.length}/{words.length} magic bubbles ({dayData.title})
+                    </strong>{' '}
+                    and lit up the rainbow!
+                  </>
+                )}
               </p>
 
               <div className="flex items-center gap-2.5 bg-amber-50 px-5 py-2.5 rounded-2xl border-2 border-amber-200 mb-6">
                 <Star className="w-6 h-6 fill-amber-400 text-amber-500" />
                 <span className="font-black text-amber-700 text-lg">
-                  +15 XP &amp; Mở Khóa Trạm Kế Tiếp
+                  {isVi ? '+15 XP & Mở Khóa Trạm Kế Tiếp' : 'Well Done! +1 Star'}
                 </span>
               </div>
 
@@ -1617,7 +1764,7 @@ export function PhonicsBlendingLab({
                   className="px-5 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition-all cursor-pointer flex items-center gap-1.5"
                 >
                   <RotateCcw className="w-4 h-4" />
-                  <span>Luyện tập lại</span>
+                  <span>{isVi ? 'Luyện tập lại' : 'Play Again'}</span>
                 </button>
 
                 {onSwitchToBirds && (
@@ -1630,7 +1777,7 @@ export function PhonicsBlendingLab({
                     className="px-5 py-2.5 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-900 border-2 border-amber-300 font-extrabold text-sm transition-all cursor-pointer flex items-center gap-1.5"
                   >
                     <span>🐦</span>
-                    <span>Thử Đàn Chim</span>
+                    <span>{isVi ? 'Thử Đàn Chim' : 'Try Birds'}</span>
                   </button>
                 )}
 
@@ -1642,7 +1789,7 @@ export function PhonicsBlendingLab({
                   >
                     <span className="pointer-events-none absolute inset-0 translate-y-[4px] rounded-full bg-[#0369a1]" />
                     <span className="relative px-6 py-2.5 rounded-full bg-gradient-to-b from-[#38bdf8] via-[#0ea5e9] to-[#0284c7] border-2 border-[#bae6fd] text-white font-black text-sm shadow-[inset_0_2px_2px_rgba(255,255,255,0.55)] transition-transform duration-100 -translate-y-[1px] group-hover/done:-translate-y-[2px] group-active/done:translate-y-[3px]">
-                      Trở về Bản đồ ➔
+                      {isVi ? 'Trở về Bản đồ ➔' : 'Back to Games ➔'}
                     </span>
                   </button>
                 )}

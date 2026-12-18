@@ -4,6 +4,7 @@ import type {
   PhonicsWordItem,
 } from './phonics-45-days-units';
 import { PHONICS_EXTRA_STORY_QUIZZES } from './phonics-45-days-story-quizzes';
+import { ADVANCED_PHONICS_DAYS_MAP } from './phonics-advanced-curriculum';
 
 type CompactWordTuple = [
   word: string,
@@ -1316,9 +1317,10 @@ const COMPACT_SPECS: CompactDaySpec[] = [
   },
 ];
 
-export const PHONICS_45_DAYS_MAP: Record<number, PhonicsDayData> = Object.fromEntries(
-  COMPACT_SPECS.map((spec) => [spec.day, toDayData(spec)])
-);
+export const PHONICS_45_DAYS_MAP: Record<number, PhonicsDayData> = {
+  ...Object.fromEntries(COMPACT_SPECS.map((spec) => [spec.day, toDayData(spec)])),
+  ...ADVANCED_PHONICS_DAYS_MAP,
+};
 
 export function getPhonicsDayDataByNumber(dayNumber: number): PhonicsDayData {
   return PHONICS_45_DAYS_MAP[dayNumber] || PHONICS_45_DAYS_MAP[1];

@@ -24,6 +24,7 @@ import {
   PHONICS_45_DAY_OVERVIEW,
   getPhonicsDayDataByNumber,
 } from '@/lib/phonics-45-days-units';
+import { ADVANCED_DAY_SPECS } from '@/lib/phonics-advanced-curriculum';
 import { PhonicsBlendingLab } from './phonics/PhonicsBlendingLab';
 import { PhonicsFlashcardsStation } from './phonics/PhonicsFlashcardsStation';
 import { PhonicsDecodableStoryStation } from './phonics/PhonicsDecodableStoryStation';
@@ -303,6 +304,72 @@ const STAGES: StageConfig[] = [
     roadMid: '#ec4899',
     roadEnd: '#7c3aed',
   },
+  {
+    stage: 6,
+    shortLabel: 'Mở rộng 6',
+    name: 'Chặng 6 (Nâng cao): Vần+ & Âm Ghép',
+    range: 'Ngày 46 – 61',
+    emoji: '🧩',
+    vowel: 'SH',
+    skyVeil: 'from-cyan-400/25 via-sky-100/20 to-teal-100/35',
+    particleColor: '#0891b2',
+    activeTabGradient: 'from-[#22d3ee] via-[#06b6d4] to-[#0891b2]',
+    activeTabShadow: 'shadow-[0_4px_0_#155e75,0_8px_18px_rgba(6,182,212,0.35)] border-cyan-200',
+    rimeColor: 'text-[#0e7490]',
+    islandEdge: '#0e7490',
+    islandBorder: 'border-cyan-300',
+    islandBg: 'from-[#ffffff] via-[#ecfeff] to-[#cffafe]',
+    topCanopyGradient: 'from-[#22d3ee] via-[#06b6d4] to-[#0891b2]',
+    chipStyle: 'bg-cyan-50 text-cyan-800 border-cyan-200/80',
+    roadBorder: '#155e75',
+    roadStart: '#22d3ee',
+    roadMid: '#38bdf8',
+    roadEnd: '#0891b2',
+  },
+  {
+    stage: 7,
+    shortLabel: 'Magic E',
+    name: 'Chặng 7 (Nâng cao): Nguyên Âm Dài Magic E',
+    range: 'Ngày 62 – 74',
+    emoji: '🪄',
+    vowel: 'a_e',
+    skyVeil: 'from-fuchsia-400/25 via-pink-100/20 to-amber-100/35',
+    particleColor: '#db2777',
+    activeTabGradient: 'from-[#f472b6] via-[#ec4899] to-[#db2777]',
+    activeTabShadow: 'shadow-[0_4px_0_#9d174d,0_8px_18px_rgba(236,72,153,0.35)] border-pink-200',
+    rimeColor: 'text-[#be185d]',
+    islandEdge: '#be185d',
+    islandBorder: 'border-pink-300',
+    islandBg: 'from-[#ffffff] via-[#fdf2f8] to-[#fce7f3]',
+    topCanopyGradient: 'from-[#f472b6] via-[#ec4899] to-[#db2777]',
+    chipStyle: 'bg-pink-50 text-pink-800 border-pink-200/80',
+    roadBorder: '#9d174d',
+    roadStart: '#f472b6',
+    roadMid: '#fb7185',
+    roadEnd: '#db2777',
+  },
+  {
+    stage: 8,
+    shortLabel: 'Teams & R',
+    name: 'Chặng 8 (Nâng cao): Nguyên Âm Đôi & Âm R',
+    range: 'Ngày 75 – 86',
+    emoji: '🚂',
+    vowel: 'AI',
+    skyVeil: 'from-orange-400/25 via-amber-100/20 to-yellow-100/35',
+    particleColor: '#ea580c',
+    activeTabGradient: 'from-[#fb923c] via-[#f97316] to-[#ea580c]',
+    activeTabShadow: 'shadow-[0_4px_0_#9a3412,0_8px_18px_rgba(249,115,22,0.35)] border-orange-200',
+    rimeColor: 'text-[#c2410c]',
+    islandEdge: '#c2410c',
+    islandBorder: 'border-orange-300',
+    islandBg: 'from-[#ffffff] via-[#fff7ed] to-[#ffedd5]',
+    topCanopyGradient: 'from-[#fb923c] via-[#f97316] to-[#ea580c]',
+    chipStyle: 'bg-orange-50 text-orange-800 border-orange-200/80',
+    roadBorder: '#9a3412',
+    roadStart: '#fb923c',
+    roadMid: '#fbbf24',
+    roadEnd: '#ea580c',
+  },
 ];
 
 interface CardColorTheme {
@@ -435,6 +502,16 @@ const DAY_PHONICS_MASCOTS: Record<
   43: { emoji: '🪥', anchorWord: 'brush' },
   44: { emoji: '🏅', anchorWord: 'Master', isBoss: true },
   45: { emoji: '👑', anchorWord: 'Champion', isBoss: true },
+  ...Object.fromEntries(
+    ADVANCED_DAY_SPECS.map((spec) => [
+      spec.day,
+      {
+        imgSrc: `https://media.dolcake.com/phonics/words/${spec.words[0][0]}.png`,
+        anchorWord: spec.anchorWord,
+        isBoss: spec.day === 86,
+      },
+    ])
+  ),
 };
 
 export interface PhonicsCompletedStationRecord {
@@ -918,8 +995,8 @@ export function Phonics45DaysMap({
           </div>
         </div>
 
-        {/* CENTER: CLEAN 5-STAGE DOCK (🍎 Short A • 🥚 Short E • 🐟 Short I • 🦊 Short O • 🦆 Short U) */}
-        <div className="w-full lg:w-auto overflow-x-auto lg:overflow-visible no-scrollbar flex items-center justify-start sm:justify-center py-1 lg:py-0 shrink-0">
+        {/* CENTER: 8-STAGE DOCK (5 Core CVC + 3 Bonus Advanced Stages 6–8) */}
+        <div className="w-full lg:flex-1 lg:min-w-0 max-w-full overflow-x-auto no-scrollbar flex items-center justify-start sm:justify-center py-1 lg:py-0">
           <Dock
             iconDistance={110}
             direction="bottom"

@@ -45,6 +45,8 @@ export interface PhonicsCarTracingGameProps {
   onClose?: () => void;
   onSwitchToMonster?: () => void;
   onSwitchToBubbles?: () => void;
+  isVi?: boolean;
+  hideTopNav?: boolean;
 }
 
 interface TargetSlotDef {
@@ -237,6 +239,8 @@ export function PhonicsCarTracingGame({
   onClose,
   onSwitchToMonster,
   onSwitchToBubbles,
+  isVi = true,
+  hideTopNav = false,
 }: PhonicsCarTracingGameProps) {
   const words = useMemo<PhonicsWordItem[]>(() => {
     const base = dayData.words || [];
@@ -445,7 +449,11 @@ export function PhonicsCarTracingGame({
                   // Car hits a wrong distractor or out-of-order letter!
                   setWrongTileId(tile.id);
                   playWrongSound();
-                  setFeedbackBanner('Ôi nhầm chữ rồi! Bé hãy vẽ lại theo đúng thứ tự nhé!');
+                  setFeedbackBanner(
+                    isVi
+                      ? 'Ôi nhầm chữ rồi! Bé hãy vẽ lại theo đúng thứ tự nhé!'
+                      : 'Oops! Trace the letters in order!'
+                  );
                   resolve('wrong');
                   return;
                 }
@@ -501,7 +509,7 @@ export function PhonicsCarTracingGame({
       if (runGenRef.current !== myGen) return;
       await playSpokenText(currentWord.word);
     },
-    [targetSlots, currentWord.word, clearDrawingState]
+    [targetSlots, currentWord.word, clearDrawingState, isVi]
   );
 
   // Convert pointer client coordinates to [0..VB_W, 0..VB_H] space
@@ -671,7 +679,7 @@ export function PhonicsCarTracingGame({
       {/* Clean Top Navigation Header */}
       <header className="relative z-30 w-full max-w-7xl mx-auto flex items-center justify-between px-4 sm:px-6 pt-2.5 sm:pt-3.5">
         <div className="flex flex-wrap items-center gap-2">
-          {onClose && (
+          {!hideTopNav && onClose && (
             <button
               type="button"
               onClick={() => {
@@ -681,11 +689,11 @@ export function PhonicsCarTracingGame({
               className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/95 hover:bg-white text-emerald-900 font-fredoka font-bold text-xs sm:text-sm shadow-sm border border-white transition-all cursor-pointer active:scale-95"
             >
               <ArrowLeft className="w-4 h-4" />
-              <span>Bản đồ</span>
+              <span>{isVi ? 'Bản đồ' : 'Back'}</span>
             </button>
           )}
 
-          {onSwitchToMonster && (
+          {!hideTopNav && onSwitchToMonster && (
             <button
               type="button"
               onClick={() => {
@@ -696,11 +704,11 @@ export function PhonicsCarTracingGame({
               className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/25 hover:bg-white/40 text-white font-fredoka font-bold text-xs sm:text-sm border border-white/50 backdrop-blur-sm transition-all cursor-pointer"
             >
               <span>👾</span>
-              <span>Quái vật</span>
+              <span>{isVi ? 'Quái vật' : 'Momo'}</span>
             </button>
           )}
 
-          {onSwitchToBubbles && (
+          {!hideTopNav && onSwitchToBubbles && (
             <button
               type="button"
               onClick={() => {
@@ -711,7 +719,7 @@ export function PhonicsCarTracingGame({
               className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/25 hover:bg-white/40 text-white font-fredoka font-bold text-xs sm:text-sm border border-white/50 backdrop-blur-sm transition-all cursor-pointer"
             >
               <span>🫧</span>
-              <span>Bong bóng</span>
+              <span>{isVi ? 'Bong bóng' : 'Bubbles'}</span>
             </button>
           )}
         </div>
@@ -727,7 +735,15 @@ export function PhonicsCarTracingGame({
           <button
             type="button"
             onClick={toggleFullscreen}
-            aria-label={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
+            aria-label={
+              isFullscreen
+                ? isVi
+                  ? 'Thoát toàn màn hình'
+                  : 'Exit fullscreen'
+                : isVi
+                  ? 'Toàn màn hình'
+                  : 'Fullscreen'
+            }
             className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/25 hover:bg-white/40 text-white border border-white/50 flex items-center justify-center backdrop-blur-sm transition-all cursor-pointer"
           >
             {isFullscreen ? <Minimize className="w-4 h-4" /> : <Maximize className="w-4 h-4" />}
@@ -746,7 +762,7 @@ export function PhonicsCarTracingGame({
                 type="button"
                 onClick={() => void playSpokenText(currentWord.word)}
                 className="group relative shrink-0 cursor-pointer border-none bg-transparent p-0 outline-none"
-                title="Bấm để nghe từ mục tiêu"
+                title={isVi ? 'Bấm để nghe từ mục tiêu' : 'Tap to hear word'}
               >
                 <motion.div
                   animate={isWordWon ? { scale: [1, 1.07, 1.02], rotate: [-3, 3, 0] } : {}}
@@ -763,7 +779,7 @@ export function PhonicsCarTracingGame({
 
                 <span
                   className="absolute -bottom-2 -right-2 w-10 h-10 lg:w-12 lg:h-12 rounded-full bg-amber-400 group-hover:bg-amber-300 text-slate-900 border-3 border-white shadow-[0_3px_0_#d97706] flex items-center justify-center active:scale-90 transition-all"
-                  aria-label="Nghe lại từ"
+                  aria-label={isVi ? 'Nghe lại từ' : 'Listen again'}
                 >
                   <Volume2 className="w-5 h-5 lg:w-6 lg:h-6 stroke-[2.7]" />
                 </span>
@@ -800,24 +816,24 @@ export function PhonicsCarTracingGame({
                   })}
                 </div>
 
-                {isWordWon && meaningVi && (
+                {isWordWon && (isVi ? meaningVi : currentWord.ipa) && (
                   <motion.p
                     initial={{ opacity: 0, y: 4 }}
                     animate={{ opacity: 1, y: 0 }}
                     className="text-sm lg:text-base font-black text-emerald-700 text-center"
                   >
-                    ✨ {meaningVi}
+                    ✨ {isVi ? meaningVi : currentWord.ipa}
                   </motion.p>
                 )}
 
                 <div className="hidden lg:flex items-center justify-center gap-3 mt-1 bg-white/80 px-3.5 py-1.5 rounded-full border border-amber-200/80 text-[11px] font-bold text-slate-700">
                   <span className="inline-flex items-center gap-1.5">
                     <span className="w-3 h-3 rounded-sm bg-[#f0f9ff] border-2 border-[#0ea5e9]" />
-                    Phụ âm
+                    {isVi ? 'Phụ âm' : 'Consonant'}
                   </span>
                   <span className="inline-flex items-center gap-1.5">
                     <span className="w-3 h-3 rounded-sm bg-[#faf5ff] border-2 border-[#a855f7]" />
-                    Nguyên âm
+                    {isVi ? 'Nguyên âm' : 'Vowel'}
                   </span>
                 </div>
               </div>
@@ -913,7 +929,7 @@ export function PhonicsCarTracingGame({
                   }}
                   className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 z-20 px-3 py-1 rounded-full bg-white border-2 border-emerald-500 text-emerald-900 font-fredoka font-bold text-xs sm:text-sm whitespace-nowrap shadow-md"
                 >
-                  Vẽ tới đích! 🏁
+                  {isVi ? 'Vẽ tới đích! 🏁' : 'Trace to finish! 🏁'}
                 </motion.div>
               )}
 
@@ -1046,7 +1062,7 @@ export function PhonicsCarTracingGame({
                       clearDrawingState();
                     }}
                     className="w-11 h-11 rounded-full bg-white/95 hover:bg-white text-slate-700 border-2 border-slate-200 shadow-md flex items-center justify-center cursor-pointer active:scale-90 transition-all"
-                    title="Xóa nét vẽ lại"
+                    title={isVi ? 'Xóa nét vẽ lại' : 'Clear drawing'}
                   >
                     <Eraser className="w-5 h-5" />
                   </button>
@@ -1060,7 +1076,7 @@ export function PhonicsCarTracingGame({
                     className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-900 border-2 border-white font-fredoka font-black text-sm shadow-md cursor-pointer active:scale-95 transition-all"
                   >
                     <Play className="w-4 h-4 fill-slate-900" />
-                    <span>Chạy!</span>
+                    <span>{isVi ? 'Chạy!' : 'Go!'}</span>
                   </button>
                 </div>
               )}
@@ -1086,7 +1102,13 @@ export function PhonicsCarTracingGame({
                     <span className="pointer-events-none absolute inset-0 translate-y-[4px] rounded-full bg-[#b45309]" />
                     <span className="relative inline-flex items-center gap-2 px-7 py-2 rounded-full bg-gradient-to-b from-[#fbbf24] via-[#f59e0b] to-[#d97706] border-2 border-[#fef08a] text-slate-950 font-fredoka font-black text-base sm:text-lg shadow-[inset_0_2px_2px_rgba(255,255,255,0.55)] transition-transform duration-100 -translate-y-[1px] group-hover/next:-translate-y-[2px] group-active/next:translate-y-[3px]">
                       <span>
-                        {allWordsDone ? 'Nhận +20 XP 🏆' : 'Từ tiếp theo'}
+                        {allWordsDone
+                          ? isVi
+                            ? 'Nhận +20 XP 🏆'
+                            : 'Finish! 🏆'
+                          : isVi
+                            ? 'Từ tiếp theo'
+                            : 'Next Word'}
                       </span>
                       {!allWordsDone && <ArrowRight className="w-5 h-5 stroke-[3]" />}
                     </span>
@@ -1146,20 +1168,32 @@ export function PhonicsCarTracingGame({
             </motion.div>
 
             <h3 className="text-2xl sm:text-3xl font-black text-slate-900 mb-2">
-              Tay Đua Ghép Vần Cừ Khôi!
+              {isVi ? 'Tay Đua Ghép Vần Cừ Khôi!' : 'Awesome Phonics Racer!'}
             </h3>
             <p className="text-sm sm:text-base text-slate-600 max-w-md mb-5 font-sans">
-              Bé đã lái xe về đích hoàn thành trọn vẹn{' '}
-              <strong>
-                {words.length}/{words.length} từ ({dayData.title})
-              </strong>
-              !
+              {isVi ? (
+                <>
+                  Bé đã lái xe về đích hoàn thành trọn vẹn{' '}
+                  <strong>
+                    {words.length}/{words.length} từ ({dayData.title})
+                  </strong>
+                  !
+                </>
+              ) : (
+                <>
+                  You raced to the finish for all{' '}
+                  <strong>
+                    {words.length}/{words.length} words ({dayData.title})
+                  </strong>
+                  !
+                </>
+              )}
             </p>
 
             <div className="flex items-center gap-2.5 bg-amber-50 px-5 py-2.5 rounded-2xl border-2 border-amber-200 mb-6">
               <Star className="w-6 h-6 fill-amber-400 text-amber-500" />
               <span className="font-black text-amber-700 text-lg">
-                +20 XP &amp; Hoàn Thành Trạm 3
+                {isVi ? '+20 XP & Hoàn Thành Trạm 3' : 'Great Racing! +1 Star'}
               </span>
             </div>
 
@@ -1170,7 +1204,7 @@ export function PhonicsCarTracingGame({
                 className="px-5 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition-all cursor-pointer flex items-center gap-1.5"
               >
                 <RotateCcw className="w-4 h-4" />
-                <span>Chơi lại</span>
+                <span>{isVi ? 'Chơi lại' : 'Replay'}</span>
               </button>
 
               {onSwitchToMonster && (
@@ -1183,7 +1217,7 @@ export function PhonicsCarTracingGame({
                   className="px-5 py-2.5 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-900 border-2 border-amber-200 font-extrabold text-sm transition-all cursor-pointer flex items-center gap-1.5"
                 >
                   <span>👾</span>
-                  <span>Thử Quái Vật</span>
+                  <span>{isVi ? 'Thử Quái Vật' : 'Try Momo'}</span>
                 </button>
               )}
 
@@ -1195,7 +1229,7 @@ export function PhonicsCarTracingGame({
                 >
                   <span className="pointer-events-none absolute inset-0 translate-y-[4px] rounded-full bg-[#047857]" />
                   <span className="relative px-6 py-2.5 rounded-full bg-gradient-to-b from-[#34d399] via-[#10b981] to-[#059669] border-2 border-[#a7f3d0] text-white font-black text-sm shadow-[inset_0_2px_2px_rgba(255,255,255,0.55)] transition-transform duration-100 -translate-y-[1px] group-hover/done:-translate-y-[2px] group-active/done:translate-y-[3px]">
-                    Trở về Bản đồ ➔
+                    {isVi ? 'Trở về Bản đồ ➔' : 'Back to Games ➔'}
                   </span>
                 </button>
               )}

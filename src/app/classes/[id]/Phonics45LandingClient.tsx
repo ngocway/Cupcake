@@ -149,6 +149,54 @@ const PHONICS_ISLANDS: StageIslandMeta[] = [
     pillBg: 'bg-emerald-500 text-white',
     shineColors: ['#10b981', '#06b6d4', '#f59e0b'],
   },
+  {
+    stage: 6,
+    vowel: 'SH',
+    emoji: '🧩',
+    daysVi: 'Ngày 46–61',
+    daysEn: 'Days 46–61',
+    lessonsCount: 16,
+    sampleWords: ['ship', 'chick', 'whale'],
+    cardBg: 'bg-cyan-100/90 hover:bg-cyan-100',
+    selectedBg: 'bg-gradient-to-br from-cyan-100 via-sky-50 to-white',
+    borderClass: 'border-cyan-300 border-b-[6px]',
+    boardBorder: 'border-cyan-300',
+    badgeBg: 'bg-cyan-500 text-white border-b-4 border-cyan-700',
+    pillBg: 'bg-cyan-500 text-white',
+    shineColors: ['#06b6d4', '#38bdf8', '#14b8a6'],
+  },
+  {
+    stage: 7,
+    vowel: 'a_e',
+    emoji: '🪄',
+    daysVi: 'Ngày 62–74',
+    daysEn: 'Days 62–74',
+    lessonsCount: 13,
+    sampleWords: ['cake', 'bike', 'bone'],
+    cardBg: 'bg-pink-100/90 hover:bg-pink-100',
+    selectedBg: 'bg-gradient-to-br from-pink-100 via-rose-50 to-white',
+    borderClass: 'border-pink-300 border-b-[6px]',
+    boardBorder: 'border-pink-300',
+    badgeBg: 'bg-pink-500 text-white border-b-4 border-pink-700',
+    pillBg: 'bg-pink-500 text-white',
+    shineColors: ['#ec4899', '#f43f5e', '#f59e0b'],
+  },
+  {
+    stage: 8,
+    vowel: 'AI',
+    emoji: '🚂',
+    daysVi: 'Ngày 75–86',
+    daysEn: 'Days 75–86',
+    lessonsCount: 12,
+    sampleWords: ['train', 'moon', 'surf'],
+    cardBg: 'bg-orange-100/90 hover:bg-orange-100',
+    selectedBg: 'bg-gradient-to-br from-orange-100 via-amber-50 to-white',
+    borderClass: 'border-orange-300 border-b-[6px]',
+    boardBorder: 'border-orange-300',
+    badgeBg: 'bg-orange-500 text-white border-b-4 border-orange-700',
+    pillBg: 'bg-orange-500 text-white',
+    shineColors: ['#f97316', '#f59e0b', '#fb7185'],
+  },
 ];
 
 interface StationMeta {
@@ -840,12 +888,12 @@ export function Phonics45LandingClient({ classData }: Props) {
               </p>
             </div>
             <span className="px-3 py-1 rounded-full bg-white border-2 border-emerald-300 text-xs sm:text-sm font-black text-emerald-700">
-              🏝️ {lang === 'en' ? '5 Islands · 45 Days' : '5 Hòn đảo · 45 Ngày'}
+              🏝️ {lang === 'en' ? '5 Core Islands + 3 Bonus Stages (86 Days)' : '5 Đảo CVC + 3 Chặng Nâng Cao (86 Ngày)'}
             </span>
           </div>
 
-          {/* 5 Chunky 3D Vowel Island Blocks */}
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 sm:gap-3.5">
+          {/* 8 Chunky 3D Phonics Island Blocks (5 Core + 3 Bonus Advanced) */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-3.5">
             {PHONICS_ISLANDS.map((island) => {
               const isSelected = island.stage === activeStage;
               return (

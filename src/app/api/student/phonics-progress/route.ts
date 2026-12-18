@@ -5,6 +5,7 @@ import {
   getPhonicsProgressSettingKey,
   getUserPhonicsProgress,
 } from '@/lib/phonics-progress';
+import { TOTAL_PHONICS_DAYS } from '@/lib/phonics-advanced-curriculum';
 
 const VALID_STATIONS = new Set(['blending', 'flashcards', 'game', 'story']);
 
@@ -34,9 +35,9 @@ export async function POST(req: NextRequest) {
       const station = String(body?.station || '').toLowerCase();
       const score = body?.score !== undefined ? Number(body.score) : null;
 
-      if (!Number.isInteger(day) || day < 1 || day > 45 || !VALID_STATIONS.has(station)) {
+      if (!Number.isInteger(day) || day < 1 || day > TOTAL_PHONICS_DAYS || !VALID_STATIONS.has(station)) {
         return NextResponse.json(
-          { error: 'Invalid day (1..45) or station' },
+          { error: `Invalid day (1..${TOTAL_PHONICS_DAYS}) or station` },
           { status: 400 }
         );
       }

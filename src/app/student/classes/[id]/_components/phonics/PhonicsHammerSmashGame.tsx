@@ -43,6 +43,8 @@ export interface PhonicsHammerSmashGameProps {
   onClose?: () => void;
   onSwitchToBirds?: () => void;
   onSwitchToBubbles?: () => void;
+  isVi?: boolean;
+  hideTopNav?: boolean;
 }
 
 interface RockSlotDef {
@@ -191,6 +193,8 @@ export function PhonicsHammerSmashGame({
   onClose,
   onSwitchToBirds,
   onSwitchToBubbles,
+  isVi = true,
+  hideTopNav = false,
 }: PhonicsHammerSmashGameProps) {
   const words = useMemo<PhonicsWordItem[]>(() => {
     const base = dayData.words || [];
@@ -425,18 +429,26 @@ export function PhonicsHammerSmashGame({
   let promptText = '';
   if (!allLettersOpened) {
     const remaining = 3 - (letterHits[activeLetterIdx] ?? 0);
-    promptText =
-      remaining === 1
+    promptText = isVi
+      ? remaining === 1
         ? `Âm ${activeLetterIdx + 1}: Đập thêm 1 nhát vỡ tan! (SMASH!)`
-        : `Âm ${activeLetterIdx + 1}: Gõ ${remaining} nhát vào tảng đá sáng nhé!`;
+        : `Âm ${activeLetterIdx + 1}: Gõ ${remaining} nhát vào tảng đá sáng nhé!`
+      : remaining === 1
+        ? `Sound ${activeLetterIdx + 1}: 1 more hit to SMASH!`
+        : `Sound ${activeLetterIdx + 1}: Tap the glowing rock ${remaining} times!`;
   } else if (!isPictureRevealed) {
     const remaining = 3 - bigRockHits;
-    promptText =
-      bigRockHits === 0
+    promptText = isVi
+      ? bigRockHits === 0
         ? 'Tuyệt! Giờ hãy đập vỡ tảng đá khổng lồ ở trên!'
-        : `Sắp lộ hết rồi! Còn ${remaining} nhát nữa thôi!`;
+        : `Sắp lộ hết rồi! Còn ${remaining} nhát nữa thôi!`
+      : bigRockHits === 0
+        ? 'Great! Now smash the giant rock at the top!'
+        : `Almost there! ${remaining} more hits!`;
   } else {
-    promptText = `Cả lớp cùng đọc to: "${currentWord.word}"!`;
+    promptText = isVi
+      ? `Cả lớp cùng đọc to: "${currentWord.word}"!`
+      : `Say it together: "${currentWord.word}"!`;
   }
 
   return (
@@ -487,18 +499,18 @@ export function PhonicsHammerSmashGame({
       {/* Ultra-Clean Top Header */}
       <header className="relative z-30 flex items-center justify-between px-4 sm:px-6 pt-3 sm:pt-4">
         <div className="flex flex-wrap items-center gap-2">
-          {onClose && (
+          {!hideTopNav && onClose && (
             <button
               type="button"
               onClick={onClose}
               className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/95 hover:bg-white text-amber-950 font-fredoka font-bold text-xs sm:text-sm shadow-sm border border-white transition-all cursor-pointer active:scale-95"
             >
               <ArrowLeft className="w-4 h-4" />
-              <span>Bản đồ</span>
+              <span>{isVi ? 'Bản đồ' : 'Back'}</span>
             </button>
           )}
 
-          {onSwitchToBirds && (
+          {!hideTopNav && onSwitchToBirds && (
             <button
               type="button"
               onClick={() => {
@@ -508,11 +520,11 @@ export function PhonicsHammerSmashGame({
               className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/25 hover:bg-white/40 text-white font-fredoka font-bold text-xs sm:text-sm border border-white/55 backdrop-blur-sm transition-all cursor-pointer"
             >
               <span>🐦</span>
-              <span>Đàn chim</span>
+              <span>{isVi ? 'Đàn chim' : 'Birds'}</span>
             </button>
           )}
 
-          {onSwitchToBubbles && (
+          {!hideTopNav && onSwitchToBubbles && (
             <button
               type="button"
               onClick={() => {
@@ -522,7 +534,7 @@ export function PhonicsHammerSmashGame({
               className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/25 hover:bg-white/40 text-white font-fredoka font-bold text-xs sm:text-sm border border-white/55 backdrop-blur-sm transition-all cursor-pointer"
             >
               <span>🫧</span>
-              <span>Máy ghép vần</span>
+              <span>{isVi ? 'Máy ghép vần' : 'Bubbles'}</span>
             </button>
           )}
         </div>
@@ -538,7 +550,15 @@ export function PhonicsHammerSmashGame({
           <button
             type="button"
             onClick={toggleFullscreen}
-            aria-label={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
+            aria-label={
+              isFullscreen
+                ? isVi
+                  ? 'Thoát toàn màn hình'
+                  : 'Exit fullscreen'
+                : isVi
+                  ? 'Toàn màn hình'
+                  : 'Fullscreen'
+            }
             className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/25 hover:bg-white/40 text-white border border-white/55 flex items-center justify-center backdrop-blur-sm transition-all cursor-pointer"
           >
             {isFullscreen ? <Minimize className="w-4 h-4" /> : <Maximize className="w-4 h-4" />}
@@ -622,13 +642,13 @@ export function PhonicsHammerSmashGame({
                       <Volume2 className="w-4.5 h-4.5 stroke-[2.7]" />
                     </span>
 
-                    {meaningVi && (
+                    {(isVi ? meaningVi : currentWord.ipa) && (
                       <motion.span
                         initial={{ opacity: 0, y: 6 }}
                         animate={{ opacity: 1, y: 0 }}
                         className="absolute top-2 left-2 px-3 py-0.5 rounded-full bg-amber-100/95 border border-amber-300 text-amber-900 font-fredoka font-bold text-xs shadow-xs"
                       >
-                        {meaningVi}
+                        {isVi ? meaningVi : currentWord.ipa}
                       </motion.span>
                     )}
                   </motion.div>
@@ -853,7 +873,15 @@ export function PhonicsHammerSmashGame({
                   >
                     <span className="pointer-events-none absolute inset-0 translate-y-[4px] rounded-full bg-[#047857]" />
                     <span className="relative inline-flex items-center gap-1.5 px-6 py-2 rounded-full bg-gradient-to-b from-[#34d399] via-[#10b981] to-[#059669] border-2 border-[#a7f3d0] text-white font-fredoka font-black text-sm sm:text-base shadow-[inset_0_2px_2px_rgba(255,255,255,0.45)] transition-transform duration-100 -translate-y-[1px] group-hover/next:-translate-y-[2px]">
-                      <span>{allWordsDone ? 'Nhận +15 XP 🏆' : 'Từ tiếp theo'}</span>
+                      <span>
+                        {allWordsDone
+                          ? isVi
+                            ? 'Nhận +15 XP 🏆'
+                            : 'Finish! 🏆'
+                          : isVi
+                            ? 'Từ tiếp theo'
+                            : 'Next Word'}
+                      </span>
                       {!allWordsDone && <ArrowRight className="w-4 h-4 stroke-[3]" />}
                     </span>
                   </motion.button>
@@ -912,20 +940,32 @@ export function PhonicsHammerSmashGame({
             </motion.div>
 
             <h3 className="text-2xl sm:text-3xl font-black text-slate-900 mb-2">
-              Thợ Đập Đá Siêu Đẳng!
+              {isVi ? 'Thợ Đập Đá Siêu Đẳng!' : 'Super Rock Smasher!'}
             </h3>
             <p className="text-sm sm:text-base text-slate-600 max-w-md mb-5 font-sans">
-              Bé đã đập mở toàn bộ{' '}
-              <strong>
-                {words.length}/{words.length} từ ({dayData.title})
-              </strong>
-              !
+              {isVi ? (
+                <>
+                  Bé đã đập mở toàn bộ{' '}
+                  <strong>
+                    {words.length}/{words.length} từ ({dayData.title})
+                  </strong>
+                  !
+                </>
+              ) : (
+                <>
+                  You smashed all{' '}
+                  <strong>
+                    {words.length}/{words.length} rocks ({dayData.title})
+                  </strong>
+                  !
+                </>
+              )}
             </p>
 
             <div className="flex items-center gap-2.5 bg-amber-50 px-5 py-2.5 rounded-2xl border-2 border-amber-200 mb-6">
               <Star className="w-6 h-6 fill-amber-400 text-amber-500" />
               <span className="font-black text-amber-700 text-lg">
-                +15 XP &amp; Hoàn Thành Trạm 1
+                {isVi ? '+15 XP & Hoàn Thành Trạm 1' : 'Awesome Job! +1 Star'}
               </span>
             </div>
 
@@ -936,7 +976,7 @@ export function PhonicsHammerSmashGame({
                 className="px-5 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition-all cursor-pointer flex items-center gap-1.5"
               >
                 <RotateCcw className="w-4 h-4" />
-                <span>Chơi lại</span>
+                <span>{isVi ? 'Chơi lại' : 'Replay'}</span>
               </button>
 
               {onSwitchToBirds && (
@@ -949,7 +989,7 @@ export function PhonicsHammerSmashGame({
                   className="px-5 py-2.5 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-900 border-2 border-amber-200 font-extrabold text-sm transition-all cursor-pointer flex items-center gap-1.5"
                 >
                   <span>🐦</span>
-                  <span>Thử Đàn Chim</span>
+                  <span>{isVi ? 'Thử Đàn Chim' : 'Try Birds'}</span>
                 </button>
               )}
 
@@ -961,7 +1001,7 @@ export function PhonicsHammerSmashGame({
                 >
                   <span className="pointer-events-none absolute inset-0 translate-y-[4px] rounded-full bg-[#b45309]" />
                   <span className="relative px-6 py-2.5 rounded-full bg-gradient-to-b from-[#fbbf24] via-[#f59e0b] to-[#d97706] border-2 border-[#fef08a] text-slate-950 font-black text-sm shadow-[inset_0_2px_2px_rgba(255,255,255,0.55)] transition-transform duration-100 -translate-y-[1px] group-hover/done:-translate-y-[2px] group-active/done:translate-y-[3px]">
-                    Trở về Bản đồ ➔
+                    {isVi ? 'Trở về Bản đồ ➔' : 'Back to Games ➔'}
                   </span>
                 </button>
               )}
