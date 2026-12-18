@@ -689,7 +689,7 @@ export function playAnimalSound(word: string) {
 // JOLLY PHONICS & STUDIO AUDIO PLAYBACK (AUTHENTIC RECORDINGS)
 // -------------------------------------------------------------
 
-const AUDIO_VERSION = 'v12_story_quizzes_225';
+const AUDIO_VERSION = 'v13_thalia_slow_355';
 const audioCache = new Map<string, HTMLAudioElement>();
 let activeSpokenAudio: HTMLAudioElement | null = null;
 let activeSpokenAbort: (() => void) | null = null;
