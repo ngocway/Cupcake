@@ -95,7 +95,12 @@ const CONSONANT_IPA_MAP: Record<string, string> = {
   y: '/j/',
   wr: '/r/',
   gn: '/n/',
+  kn: '/n/',
+  gu: '/ɡ/',
   ph: '/f/',
+  chr: '/kr/',
+  phl: '/fl/',
+  squ: '/skw/',
   dge: '/dʒ/',
 };
 
@@ -131,7 +136,11 @@ function consonantToPhoneme(raw: string): string {
   if (clean === 'wh') return 'w';
   if (clean === 'ph') return 'f';
   if (clean === 'wr') return 'r';
-  if (clean === 'gn') return 'n';
+  if (clean === 'gn' || clean === 'kn') return 'n';
+  if (clean === 'gu') return 'g';
+  if (clean === 'chr') return 'kr';
+  if (clean === 'phl') return 'fl';
+  if (clean === 'squ') return 'skw';
   if (clean === 'dge') return 'j';
   return clean;
 }
@@ -204,7 +213,13 @@ export function splitWordForBubbles(wordItem: PhonicsWordItem, fallbackVowel: st
     const vChar = magicEMatch[1];
     const coda = magicEMatch[2];
     const info =
-      vChar === 'u' && (b1 === 'fl' || b1 === 'bl' || b1 === 'r' || cleanWord === 'chute')
+      vChar === 'u' &&
+      (b1 === 'fl' ||
+        b1 === 'bl' ||
+        b1 === 'br' ||
+        b1 === 'l' ||
+        b1 === 'r' ||
+        cleanWord === 'chute')
         ? { phoneme: 'oo', ipa: '/uː/' }
         : MAGIC_E_PHONEME_MAP[vChar];
     const codaSound = coda === 's' && (rime === 'ose' || rime === 'use') ? 'z' : coda;
@@ -593,20 +608,26 @@ const BottomWordDock = React.memo(function BottomWordDock({
   isSequenceRunning,
   onSelectWord,
 }: BottomWordDockProps) {
+  const isCompactRow = words.length >= 8;
   return (
-    <footer className="relative z-30 w-full min-h-[84px] sm:h-[104px] flex-shrink-0 overflow-visible bg-white/90 rounded-t-[26px] sm:rounded-t-[32px] border-t-2 border-white shadow-[0_-8px_24px_rgba(2,132,199,0.12)] px-2 sm:px-8 py-1.5 sm:py-0 flex items-center justify-center">
+    <footer className="relative z-30 w-full min-h-[84px] sm:min-h-[104px] sm:h-auto flex-shrink-0 overflow-visible bg-white/90 rounded-t-[26px] sm:rounded-t-[32px] border-t-2 border-white shadow-[0_-8px_24px_rgba(2,132,199,0.12)] px-2 sm:px-6 py-1.5 sm:py-2 flex items-center justify-center">
       <Dock
-        iconDistance={150}
+        iconDistance={isCompactRow ? 120 : 150}
         direction="bottom"
         disableMagnification={isSequenceRunning}
-        className={`w-full max-w-4xl h-auto bg-white/85 border-2 border-white shadow-[inset_0_2px_6px_rgba(255,255,255,0.95),0_6px_20px_rgba(2,132,199,0.1)] rounded-[22px] sm:rounded-[28px] px-2.5 pt-3 pb-2.5 sm:px-4 sm:pt-2.5 sm:pb-3.5 flex sm:grid overflow-x-auto sm:overflow-visible no-scrollbar ${({
+        className={`w-full ${isCompactRow ? 'max-w-5xl' : 'max-w-4xl'} h-auto bg-white/85 border-2 border-white shadow-[inset_0_2px_6px_rgba(255,255,255,0.95),0_6px_20px_rgba(2,132,199,0.1)] rounded-[22px] sm:rounded-[28px] px-2.5 pt-3 pb-2.5 sm:px-3.5 sm:pt-2.5 sm:pb-3 flex sm:grid overflow-x-auto sm:overflow-visible no-scrollbar ${({
           3: 'sm:grid-cols-3',
           4: 'sm:grid-cols-4',
           5: 'sm:grid-cols-5',
           6: 'sm:grid-cols-6',
           7: 'sm:grid-cols-7',
-        } as Record<number, string>)[words.length] || 'sm:grid-cols-7'
-          } gap-2 sm:gap-3.5 items-center font-fredoka`}
+          8: 'sm:grid-cols-8',
+          9: 'sm:grid-cols-9',
+          10: 'sm:grid-cols-10',
+          11: 'sm:grid-cols-6',
+          12: 'sm:grid-cols-6',
+        } as Record<number, string>)[words.length] || 'sm:grid-cols-8'
+          } ${isCompactRow ? 'gap-1.5 sm:gap-2' : 'gap-2 sm:gap-3.5'} items-center font-fredoka`}
       >
         {words.map((item, idx) => {
           const isSelected = activeWordWord === item.word;
@@ -670,7 +691,11 @@ const BottomWordDock = React.memo(function BottomWordDock({
                   )}
 
                   <span
-                    className={`relative z-10 text-2xl sm:text-3xl md:text-[34px] font-black leading-none mb-1 ${isSelected
+                    className={`relative z-10 ${
+                      isCompactRow
+                        ? 'text-xl sm:text-2xl md:text-[26px]'
+                        : 'text-2xl sm:text-3xl md:text-[34px]'
+                    } font-black leading-none mb-1 ${isSelected
                       ? 'text-white drop-shadow-[0_2px_2px_rgba(136,19,55,0.55)]'
                       : 'drop-shadow-[0_1px_0_rgba(255,255,255,0.9)]'
                       }`}
@@ -679,7 +704,11 @@ const BottomWordDock = React.memo(function BottomWordDock({
                   </span>
 
                   <span
-                    className={`relative z-10 rounded-full px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[11px] font-bold leading-none tracking-tight whitespace-nowrap ${formulaBadgeClass}`}
+                    className={`relative z-10 rounded-full ${
+                      isCompactRow
+                        ? 'px-1 sm:px-1.5 py-0.5 text-[9px] sm:text-[10px]'
+                        : 'px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[11px]'
+                    } font-bold leading-none tracking-tight whitespace-nowrap ${formulaBadgeClass}`}
                   >
                     -{item.rime} ➔ <strong className="font-black">{item.word}</strong>
                   </span>

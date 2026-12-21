@@ -83,7 +83,7 @@ export default async function Image({
               {`${meta.titleVi} · ${meta.shortTagEn}`}
             </div>
             <div style={{ display: 'flex', fontSize: 24, color: 'rgba(255,255,255,0.92)', lineHeight: 1.35 }}>
-              82 Phonics Sounds · 362 Words · Short Vowels, Digraphs, Magic E & Vowel Teams
+              82 Phonics Sounds · 635 Words · Short Vowels, Digraphs, Magic E & Vowel Teams
             </div>
           </div>
         </div>

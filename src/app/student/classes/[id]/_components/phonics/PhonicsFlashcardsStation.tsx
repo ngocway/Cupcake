@@ -513,11 +513,11 @@ export function PhonicsFlashcardsStation({
               </span>
             </button>
 
-            {/* CENTER: Enlarged 7 Word Pills with macOS Wave Dock */}
+            {/* CENTER: Word Pills with macOS Wave Dock */}
             <Dock
               iconDistance={135}
               direction="bottom"
-              className="hidden sm:flex h-auto bg-white/85 backdrop-blur-md border-2 border-white rounded-[24px] px-3.5 py-2.5 md:px-4 md:py-3 shadow-[0_8px_24px_rgba(16,185,129,0.14),inset_0_2px_4px_rgba(255,255,255,0.95)] gap-2 md:gap-3 overflow-visible"
+              className="hidden sm:flex flex-wrap justify-center max-w-2xl h-auto bg-white/85 backdrop-blur-md border-2 border-white rounded-[24px] px-3.5 py-2.5 md:px-4 md:py-3 shadow-[0_8px_24px_rgba(16,185,129,0.14),inset_0_2px_4px_rgba(255,255,255,0.95)] gap-1.5 md:gap-2 overflow-visible"
             >
               {words.map((w, idx) => {
                 const isActive = idx === currentIndex;

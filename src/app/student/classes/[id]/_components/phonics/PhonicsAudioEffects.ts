@@ -689,7 +689,7 @@ export function playAnimalSound(word: string) {
 // JOLLY PHONICS & STUDIO AUDIO PLAYBACK (AUTHENTIC RECORDINGS)
 // -------------------------------------------------------------
 
-const AUDIO_VERSION = 'v14_loud_normalized_362';
+const AUDIO_VERSION = 'v15_635_words_complete';
 const audioCache = new Map<string, HTMLAudioElement>();
 let activeSpokenAudio: HTMLAudioElement | null = null;
 let activeSpokenAbort: (() => void) | null = null;
@@ -1086,6 +1086,42 @@ const R2_STUDIO_WORDS = new Set([
   'scope', 'mute', 'chute', 'bow', 'glow',
   'throw', 'shirt', 'skirt', 'purse', 'curl',
   'herd', 'germ', 'perch',
+  // Expanded 635-word library (+273 words)
+  'bark', 'bay', 'beach', 'bean', 'bent', 'bet', 'bid', 'blade',
+  'bland', 'blast', 'bled', 'blend', 'blink', 'blob', 'blog', 'blush',
+  'brag', 'braid', 'brain', 'brake', 'bran', 'branch', 'brand', 'brave',
+  'bring', 'brute', 'buck', 'burn', 'burst', 'but', 'card', 'cart',
+  'chain', 'chair', 'chalk', 'charm', 'chat', 'cheek', 'cheese', 'chill',
+  'chirp', 'chop', 'chose', 'chrome', 'chum', 'clan', 'class', 'claw',
+  'clay', 'clean', 'clerk', 'click', 'cliff', 'cling', 'clip', 'clod',
+  'clog', 'clone', 'close', 'club', 'cluck', 'coach', 'cod', 'cog',
+  'cool', 'cope', 'cork', 'crack', 'crane', 'crash', 'crawl', 'creek',
+  'crest', 'crop', 'dab', 'date', 'dent', 'did', 'dine', 'dirt',
+  'drag', 'drape', 'dream', 'drift', 'drill', 'drone', 'dug', 'fab',
+  'fad', 'farm', 'fell', 'fine', 'first', 'flake', 'flap', 'flat',
+  'fled', 'flip', 'float', 'flock', 'flop', 'flow', 'food', 'fret',
+  'fur', 'gape', 'get', 'gig', 'glad', 'gleam', 'glide', 'grab',
+  'grain', 'gram', 'grand', 'graph', 'gray', 'grid', 'grill', 'grit',
+  'grow', 'grub', 'guest', 'hush', 'jig', 'jut', 'keg', 'knit',
+  'knob', 'knock', 'knot', 'late', 'lick', 'like', 'line', 'link',
+  'loaf', 'lush', 'lute', 'mail', 'mash', 'mate', 'met', 'mike',
+  'mine', 'mock', 'mope', 'nail', 'nope', 'north', 'pad', 'paint',
+  'pat', 'pest', 'phlox', 'pike', 'pix', 'plan', 'plank', 'plod',
+  'plot', 'pluck', 'plush', 'porch', 'pride', 'puck', 'pun', 'quack',
+  'quick', 'quit', 'quite', 'rake', 'rate', 'rent', 'rig', 'road',
+  'root', 'rut', 'scrape', 'scrub', 'sell', 'sent', 'shake', 'shark',
+  'shelf', 'shore', 'shrink', 'shrub', 'shrug', 'shun', 'side', 'site',
+  'skill', 'slab', 'slam', 'sled', 'sleep', 'slot', 'slow', 'smash',
+  'smell', 'smock', 'smog', 'snack', 'snap', 'snob', 'snug', 'sod',
+  'spell', 'spin', 'spine', 'split', 'sport', 'spot', 'spring', 'sprite',
+  'spud', 'spun', 'squish', 'stack', 'stag', 'state', 'stay', 'stern',
+  'stick', 'still', 'sting', 'stink', 'stir', 'strand', 'string', 'strut',
+  'stun', 'sum', 'swell', 'swirl', 'tack', 'tad', 'tan', 'thank',
+  'then', 'thin', 'thorn', 'those', 'thread', 'throb', 'throne', 'toast',
+  'torch', 'tram', 'trap', 'trash', 'tree', 'trike', 'tuck', 'turf',
+  'turn', 'twig', 'twin', 'verb', 'verse', 'wake', 'way', 'west',
+  'whack', 'when', 'whip', 'whirl', 'wide', 'wren', 'yum', 'zag',
+  'zone',
 ]);
 
 const JOLLY_AVAILABLE_PHONEMES = new Set([

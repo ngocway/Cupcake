@@ -215,7 +215,18 @@ function buildAdventurePacks(): {
   const allWords = Object.values(wordLookup);
 
   // Add curated 5-Vowel All-Star Mix pack + Champion Mix pack under "mix"
-  const classicFive: PhonicsWordItem[] = ['cat', 'bed', 'pig', 'dog', 'sun', 'hat']
+  const classicFive: PhonicsWordItem[] = [
+    'cat',
+    'bed',
+    'pig',
+    'dog',
+    'sun',
+    'hat',
+    'map',
+    'pen',
+    'fish',
+    'fox',
+  ]
     .map((key) => wordLookup[key])
     .filter((w): w is PhonicsWordItem => Boolean(w));
 
@@ -242,7 +253,7 @@ function buildAdventurePacks(): {
     if (mixStarWords.length > 0) {
       const uniqueStar = Array.from(
         new Map(mixStarWords.map((w) => [w.word.toLowerCase(), w])).values()
-      ).slice(0, 6);
+      ).slice(0, 10);
       packs.push({
         id: 'mix:stars',
         level: 'level1',

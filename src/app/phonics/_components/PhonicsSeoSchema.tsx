@@ -70,7 +70,7 @@ export function PhonicsSeoSchema({ game, packEntry }: Props) {
         ? `Practice ${packEntry.pack.label} (${packEntry.pack.words.map((w) => w.word).join(', ')}) in ${game.titleEn} (${game.titleVi}). Free interactive English phonics game for ages 5–8.`
         : game
           ? game.seoDescription
-          : '6 free 3D interactive phonics adventure games covering 82 sound families & 362 English words across Short Vowels, Digraphs, Blends, Magic E, Vowel Teams & Bossy R.',
+          : '6 free 3D interactive phonics adventure games covering 82 sound families & 635 English words across Short Vowels, Digraphs, Blends, Magic E, Vowel Teams & Bossy R.',
     url: currentUrl,
     applicationCategory: 'EducationalApplication',
     operatingSystem: 'Web Browser',
@@ -112,7 +112,7 @@ export function PhonicsSeoSchema({ game, packEntry }: Props) {
         name: 'What ages are Dolcake Phonics Island games designed for?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'Phonics Island is crafted for children ages 4–8 (Kindergarten to Grade 2 / Mầm non & Tiểu học) to practice blending, listening, and reading 362 English phonics words across 82 word families.',
+          text: 'Phonics Island is crafted for children ages 4–8 (Kindergarten to Grade 2 / Mầm non & Tiểu học) to practice blending, listening, and reading 635 English phonics words across 82 word families.',
         },
       },
       {

@@ -5,8 +5,9 @@ import type {
 } from './phonics-45-days-units';
 import { PHONICS_EXTRA_STORY_QUIZZES } from './phonics-45-days-story-quizzes';
 import { ADVANCED_PHONICS_DAYS_MAP } from './phonics-advanced-curriculum';
+import { PHONICS_DAY_EXPANSION_WORDS } from './phonics-expanded-words';
 
-type CompactWordTuple = [
+export type CompactWordTuple = [
   word: string,
   onset: string,
   rime: string,
@@ -33,8 +34,17 @@ interface CompactDaySpec {
 }
 
 function toDayData(spec: CompactDaySpec): PhonicsDayData {
-  const words: PhonicsWordItem[] = spec.words.map(
-    ([word, onset, rime, ipa, meaningVi, exampleSentence]) => ({
+  const mergedTuples = [
+    ...spec.words,
+    ...(PHONICS_DAY_EXPANSION_WORDS[spec.day] || []),
+  ];
+  const seenWords = new Set<string>();
+  const words: PhonicsWordItem[] = [];
+  for (const [word, onset, rime, ipa, meaningVi, exampleSentence] of mergedTuples) {
+    const key = word.toLowerCase();
+    if (seenWords.has(key)) continue;
+    seenWords.add(key);
+    words.push({
       word,
       onset,
       rime,
@@ -42,8 +52,8 @@ function toDayData(spec: CompactDaySpec): PhonicsDayData {
       meaningVi,
       exampleSentence,
       audioText: word,
-    })
-  );
+    });
+  }
 
   const baseQuestion: PhonicsStoryQuizQuestion = {
     question: spec.quizQuestion,

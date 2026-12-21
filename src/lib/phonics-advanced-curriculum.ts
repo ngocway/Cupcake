@@ -3,6 +3,7 @@ import type {
   PhonicsStoryQuizQuestion,
   PhonicsWordItem,
 } from './phonics-45-days-units';
+import { PHONICS_DAY_EXPANSION_WORDS } from './phonics-expanded-words';
 
 type CompactWordTuple = [
   word: string,
@@ -1422,8 +1423,17 @@ export const ADVANCED_DAY_SPECS: AdvancedDaySpec[] = [
 ];
 
 function toAdvancedDayData(spec: AdvancedDaySpec): PhonicsDayData {
-  const words: PhonicsWordItem[] = spec.words.map(
-    ([word, onset, rime, ipa, meaningVi, exampleSentence]) => ({
+  const mergedTuples = [
+    ...spec.words,
+    ...(PHONICS_DAY_EXPANSION_WORDS[spec.day] || []),
+  ];
+  const seenWords = new Set<string>();
+  const words: PhonicsWordItem[] = [];
+  for (const [word, onset, rime, ipa, meaningVi, exampleSentence] of mergedTuples) {
+    const key = word.toLowerCase();
+    if (seenWords.has(key)) continue;
+    seenWords.add(key);
+    words.push({
       word,
       onset,
       rime,
@@ -1431,8 +1441,8 @@ function toAdvancedDayData(spec: AdvancedDaySpec): PhonicsDayData {
       meaningVi,
       exampleSentence,
       audioText: word,
-    })
-  );
+    });
+  }
 
   const baseQuestion: PhonicsStoryQuizQuestion = {
     question: spec.quizQuestion,
