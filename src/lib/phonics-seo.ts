@@ -29,9 +29,9 @@ export const PHONICS_GAME_SEO_LIST: PhonicsGameSeoMeta[] = [
     titleVi: 'Đàn Chim Ghép Vần',
     shortTagEn: 'Audio Blending',
     shortTagVi: 'Ghép âm đánh vần',
-    seoTitle: 'Bird Wire Blending – 3D Phonics Blending Game for Kids | Đàn Chim Ghép Vần | Dolcake',
+    seoTitle: 'Bird Wire Blending – Đàn Chim Ghép Vần Phonics | Dolcake',
     seoDescription:
-      'Play Bird Wire Blending free! Watch 3D clay birds perch and sing each English letter sound, then blend CVC, digraphs, Magic E & vowel teams. Game Đàn Chim Ghép Vần học Phonics cho bé 5–6 tuổi.',
+      'Play Bird Wire Blending free! Kids watch 3D birds sing each sound & blend 635 English words. Game Đàn Chim Ghép Vần học Phonics miễn phí cho bé 4–8 tuổi.',
     keywords: [
       'bird wire blending',
       'phonics blending game',
@@ -53,9 +53,9 @@ export const PHONICS_GAME_SEO_LIST: PhonicsGameSeoMeta[] = [
     titleVi: 'Búa Vàng Đập Đá',
     shortTagEn: 'Rock Smash',
     shortTagVi: 'Đập đá đoán từ',
-    seoTitle: 'Gold Hammer Smash – Interactive Phonics Rock Smash Game | Búa Vàng Đập Đá | Dolcake',
+    seoTitle: 'Gold Hammer Smash – Búa Vàng Đập Đá Phonics | Dolcake',
     seoDescription:
-      'Tap rocks with a 3D toy hammer to crack open hidden phonics pictures & hear native sounds! Play Gold Hammer Smash (Búa Vàng Đập Đá) free for ages 5–6 at Dolcake.',
+      'Tap rocks with a 3D toy hammer to crack open hidden pictures & hear English sounds! Play Gold Hammer Smash (Búa Vàng Đập Đá) free for ages 4–8 at Dolcake.',
     keywords: [
       'gold hammer smash phonics',
       'interactive phonics game',
@@ -76,9 +76,9 @@ export const PHONICS_GAME_SEO_LIST: PhonicsGameSeoMeta[] = [
     titleVi: 'Xe Đua Chữ Cái',
     shortTagEn: 'Track Tracing',
     shortTagVi: 'Vẽ đường đua chữ cái',
-    seoTitle: 'Letter Race Car – Phonics Path Tracing Game for Kids | Xe Đua Chữ Cái | Dolcake',
+    seoTitle: 'Letter Race Car – Xe Đua Chữ Cái Phonics | Dolcake',
     seoDescription:
-      'Draw the racing track connecting phonics letters in order to zoom to the finish line! Play Letter Race Car (Xe Đua Chữ Cái) free to master English spelling for ages 5–7.',
+      'Draw the racing path connecting English phonics letters to zoom to the finish line! Play Letter Race Car (Xe Đua Chữ Cái) free for ages 4–8 at Dolcake.',
     keywords: [
       'letter race car phonics',
       'phonics tracing game',
@@ -99,9 +99,9 @@ export const PHONICS_GAME_SEO_LIST: PhonicsGameSeoMeta[] = [
     titleVi: 'Quái Vật Momo',
     shortTagEn: 'Feed the Cookie',
     shortTagVi: 'Đút bánh quy chữ',
-    seoTitle: 'Hungry Momo – Feed the Phonics Cookie Monster Game | Quái Vật Momo | Dolcake',
+    seoTitle: 'Hungry Momo – Quái Vật Momo Phonics Game | Dolcake',
     seoDescription:
-      'Listen to English phonics words and feed the matching cookie to cute 3D Momo Monster! Play Hungry Momo (Quái Vật Momo) free to practice word recognition for kids.',
+      'Listen to native English words and feed the matching cookie to cute 3D Momo Monster! Play Hungry Momo (Quái Vật Momo) free for ages 4–8 at Dolcake.',
     keywords: [
       'hungry momo phonics game',
       'feed the monster phonics',
@@ -122,9 +122,9 @@ export const PHONICS_GAME_SEO_LIST: PhonicsGameSeoMeta[] = [
     titleVi: 'Bong Bóng Ghép Âm',
     shortTagEn: 'Sound Bubbles',
     shortTagVi: 'Chạm bong bóng ghép âm',
-    seoTitle: 'Crystal Bubbles – Touch & Blend Phonics Bubbles Game | Bong Bóng Ghép Âm | Dolcake',
+    seoTitle: 'Crystal Bubbles – Bong Bóng Ghép Âm Phonics | Dolcake',
     seoDescription:
-      'Pop glowing 3D crystal sound bubbles to hear every English phoneme and blend words step by step! Free interactive Phonics Lab (Bong Bóng Ghép Âm) for young readers.',
+      'Pop glowing 3D crystal sound bubbles to hear every English phoneme & blend words step by step! Free interactive Phonics Lab for ages 4–8 at Dolcake.',
     keywords: [
       'crystal bubbles phonics',
       'phonics sound bubbles',
@@ -145,9 +145,9 @@ export const PHONICS_GAME_SEO_LIST: PhonicsGameSeoMeta[] = [
     titleVi: 'Kho Báu Phản Xạ',
     shortTagEn: 'Speed Reflex',
     shortTagVi: 'Nghe nhanh chọn hình',
-    seoTitle: 'Lightning Hunt – Fast Phonics Listening & Reflex Game | Kho Báu Phản Xạ | Dolcake',
+    seoTitle: 'Lightning Hunt – Kho Báu Phản Xạ Phonics | Dolcake',
     seoDescription:
-      'Hear native English phonics audio and race to tap the matching 3D picture treasure! Play Lightning Hunt (Kho Báu Phản Xạ) free to boost kids listening speed.',
+      'Hear native English phonics audio and race to tap the matching 3D picture treasure! Play Lightning Hunt (Kho Báu Phản Xạ) free for ages 4–8.',
     keywords: [
       'lightning hunt phonics',
       'phonics listening reflex game',
@@ -240,14 +240,35 @@ export function buildPackSeoMetadata(
   keywords: string[];
   canonical: string;
 } {
-  const { pack, levelTitleEn, levelTitleVi, slug } = entry;
-  const wordList = pack.words.map((w) => w.word).join(', ');
-  const title = `${pack.label} Phonics (${wordList}) – ${game.titleEn} | Luyện ${pack.label} ${game.titleVi} | Dolcake`;
-  const description = `Practice ${pack.label} (${levelTitleEn}: ${wordList}) with native audio & 3D illustrations in ${game.titleEn}. Luyện đọc đánh vần vần ${pack.label} (${levelTitleVi}) miễn phí qua game ${game.titleVi} cho bé 5–8 tuổi.`;
+  const { pack, levelTitleEn, slug } = entry;
+  const allWords = pack.words.map((w) => w.word);
+
+  // Keep <title> within Google SERP sweet spot (~65 chars max)
+  let title = `${pack.label} Phonics – ${game.titleEn} | Dolcake`;
+  for (const count of [3, 2]) {
+    const sample = allWords.slice(0, count).join(', ');
+    const candidate = `${pack.label} Phonics (${sample}) – ${game.titleEn} | Dolcake`;
+    if (candidate.length <= 65) {
+      title = candidate;
+      break;
+    }
+  }
+
+  // Fit up to 6 example words in meta description while staying <= 160 chars
+  let description = `Practice ${pack.label} in ${game.titleEn}. Luyện đánh vần ${pack.label} miễn phí qua game ${game.titleVi} cho bé 4–8 tuổi.`;
+  for (let count = Math.min(6, allWords.length); count >= 2; count--) {
+    const sample = allWords.slice(0, count).join(', ');
+    const candidate = `Practice ${pack.label} (${sample}) in ${game.titleEn}. Luyện đánh vần ${pack.label} miễn phí qua game ${game.titleVi} cho bé 4–8 tuổi.`;
+    if (candidate.length <= 160) {
+      description = candidate;
+      break;
+    }
+  }
+
   const keywords = [
     `${pack.label} phonics`,
     `${pack.label} words for kids`,
-    ...pack.words.map((w) => `${w.word} phonics`),
+    ...allWords.map((w) => `${w} phonics`),
     `${game.titleEn.toLowerCase()} phonics`,
     levelTitleEn.toLowerCase(),
     `học vần ${pack.label} tiếng anh`,

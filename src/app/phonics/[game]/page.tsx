@@ -22,6 +22,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!meta) return {};
 
   const canonical = `https://dolcake.com/phonics/${meta.slug}`;
+  const ogImageUrl = `https://dolcake.com/phonics/${meta.slug}/opengraph-image`;
   return {
     title: {
       absolute: meta.seoTitle,
@@ -37,11 +38,20 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       url: canonical,
       siteName: 'Dolcake',
       type: 'website',
+      images: [
+        {
+          url: ogImageUrl,
+          width: 1200,
+          height: 630,
+          alt: `${meta.titleEn} (${meta.titleVi}) – Dolcake Phonics Island`,
+        },
+      ],
     },
     twitter: {
       card: 'summary_large_image',
       title: meta.seoTitle,
       description: meta.seoDescription,
+      images: [ogImageUrl],
     },
   };
 }

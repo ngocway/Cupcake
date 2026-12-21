@@ -8,10 +8,10 @@ import { PhonicsSeoSchema } from './_components/PhonicsSeoSchema';
 
 export const metadata: Metadata = {
   title: {
-    absolute: 'Phonics Island – 6 Free 3D Phonics Games for Kids | Học Đánh Vần Tiếng Anh | Dolcake',
+    absolute: 'Phonics Island – 6 Free 3D Phonics Games for Kids | Dolcake',
   },
   description:
-    'Play 6 free interactive 3D Phonics games for ages 5–6: Bird Wire Blending, Gold Hammer Smash, Letter Race Car, Hungry Momo, Crystal Bubbles & Lightning Hunt. Bé học đánh vần & ghép vần tiếng Anh chuẩn Mỹ (82+ vần CVC, Digraphs, Magic E).',
+    'Play 6 free 3D Phonics games for ages 4–8 (635 words, 82 sounds). Bé học đánh vần & ghép vần tiếng Anh chuẩn Mỹ miễn phí.',
   keywords: [
     'phonics games for kids',
     'learn to read phonics',
@@ -26,15 +26,11 @@ export const metadata: Metadata = {
   ],
   alternates: {
     canonical: 'https://dolcake.com/phonics',
-    languages: {
-      en: 'https://dolcake.com/phonics',
-      vi: 'https://dolcake.com/phonics',
-    },
   },
   openGraph: {
-    title: 'Phonics Island – 3D Phonics Adventure Games | Học Đánh Vần Tiếng Anh | Dolcake',
+    title: 'Phonics Island – 6 Free 3D Phonics Games for Kids | Dolcake',
     description:
-      'Pick a 3D adventure game and master 360+ English phonics words across Short Vowels, Digraphs, Blends & Magic E!',
+      'Pick a 3D adventure game and master 635 English phonics words across Short Vowels, Digraphs, Blends & Magic E!',
     url: 'https://dolcake.com/phonics',
     siteName: 'Dolcake',
     images: [
@@ -49,9 +45,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Phonics Island – 3D Adventure Phonics Games | Dolcake',
+    title: 'Phonics Island – 6 Free 3D Phonics Games | Dolcake',
     description:
-      '6 interactive 3D Phonics games helping ages 5–6 master English sounds playfully (82+ sound families).',
+      '6 free interactive 3D Phonics games helping ages 4–8 master 635 English words across 82 sounds.',
     images: ['https://dolcake.com/phonics/class-thumb-phonics-45.jpg'],
   },
 };
